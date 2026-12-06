@@ -1,0 +1,41 @@
+AEROASSIST SIMULATION MANUAL — DEMO ONLY
+Version: 1.0
+
+NOT FOR FLIGHT OPERATIONS.
+These are arbitrary software-test numbers. They are not aircraft
+measurements, operating limits, maintenance instructions, or procedures.
+
+SIMULATED SCENARIOS
+
+1. Engine vibration
+   Scenario ID: SIM-101
+   Sample display value: 17 simulation points
+   Demonstration response: "A simulated engine vibration report was received."
+
+2. Engine oil pressure
+   Scenario ID: SIM-102
+   Sample display value: 23 simulation points
+   Demonstration response: "A simulated oil pressure report was received."
+
+3. Landing gear
+   Scenario ID: SIM-103
+   Sample display value: 31 simulation points
+   Demonstration response: "A simulated landing gear report was received."
+
+4. Rudder
+   Scenario ID: SIM-104
+   Sample display value: 42 simulation points
+   Demonstration response: "A simulated rudder report was received."
+
+5. Hydraulic system
+   Scenario ID: SIM-105
+   Sample display value: 56 simulation points
+   Demonstration response: "A simulated hydraulic system report was received."
+
+6. Electrical system
+   Scenario ID: SIM-106
+   Sample display value: 64 simulation points
+   Demonstration response: "A simulated electrical system report was received."
+
+These values must never be shown as actual aircraft limits. For real
+aircraft information, use the applicable authorized manual and revision.

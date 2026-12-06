@@ -1,0 +1,394 @@
+{
+ "2.1": [
+  {
+   "q": "Is the engine fire light still on after Agent 1?",
+   "why": "Wait 30 seconds, then Agent 2 (§2.1 Step 6)."
+  },
+  {
+   "q": "Which engine shows the fire and has it been shut down?",
+   "why": "Confirms affected side before Steps 2–4."
+  },
+  {
+   "q": "Have you declared MAYDAY and set 7700?",
+   "why": "§2.1 Step 7."
+  }
+ ],
+ "2.2": [
+  {
+   "q": "Are you before or after V1?",
+   "why": "Decides STOP or CONTINUE (§2.2 Memory items)."
+  },
+  {
+   "q": "What is your aircraft type?",
+   "why": "Selects A320 or A321 differences."
+  },
+  {
+   "q": "Have you reached acceleration altitude?",
+   "why": "Next phase (§2.2 Step 3 and 4)."
+  }
+ ],
+ "2.3": [
+  {
+   "q": "Is there any engine damage or fire indication?",
+   "why": "If yes, §2.1; if no, relight option at Step 4."
+  },
+  {
+   "q": "What is your current weight and altitude?",
+   "why": "Drift-down target."
+  },
+  {
+   "q": "Is there a fuel imbalance?",
+   "why": "§7.1 and cross-feed."
+  }
+ ],
+ "2.4": [
+  {
+   "q": "Which engine shows the vibration and what are the N1/N2 values?",
+   "why": "Confirms advisory threshold."
+  },
+  {
+   "q": "Is any other engine parameter abnormal (EGT, oil, fuel flow)?",
+   "why": "Decides §2.4 Step 2 or 3."
+  },
+  {
+   "q": "Does the vibration drop after reducing thrust?",
+   "why": "Decides continue or shut down (§2.4 Step 4)."
+  }
+ ],
+ "2.5": [
+  {
+   "q": "Is the oil pressure in the red range and is quantity decreasing?",
+   "why": "Confirms Step 1."
+  },
+  {
+   "q": "Is the oil temperature rising?",
+   "why": "Supports early shutdown."
+  }
+ ],
+ "2.6": [
+  {
+   "q": "Did the engine recover after thrust reduced to idle?",
+   "why": "§2.6 Step 2 or 3."
+  },
+  {
+   "q": "Is EGT above limit?",
+   "why": "Triggers shutdown at Step 3."
+  }
+ ],
+ "3.1": [
+  {
+   "q": "Which gear shows red and does the gear lever show DOWN?",
+   "why": "Step 1–2."
+  },
+  {
+   "q": "Did the recycle work?",
+   "why": "If no, §3.2."
+  },
+  {
+   "q": "Do you have a visual confirmation from tower or cabin?",
+   "why": "Step 4."
+  }
+ ],
+ "3.2": [
+  {
+   "q": "Are you at or below VLE speed?",
+   "why": "Step 1."
+  },
+  {
+   "q": "Do you see three green triangles?",
+   "why": "Step 4."
+  },
+  {
+   "q": "Is nose wheel steering available?",
+   "why": "§3.5."
+  }
+ ],
+ "3.3": [
+  {
+   "q": "Is the gear lever now DOWN with three greens?",
+   "why": "Step 2."
+  },
+  {
+   "q": "What is your fuel on board?",
+   "why": "Step 4."
+  }
+ ],
+ "3.4": [
+  {
+   "q": "What is the brake temperature on the SD?",
+   "why": "Compare with demo limit."
+  },
+  {
+   "q": "Is the aircraft parked, and is the parking brake set?",
+   "why": "Step 1–2."
+  },
+  {
+   "q": "Do you see smoke or fire at the wheels?",
+   "why": "Call for fire services."
+  }
+ ],
+ "3.5": [
+  {
+   "q": "Are you on the runway and is the aircraft decelerating?",
+   "why": "Triggers memory items."
+  },
+  {
+   "q": "Is reverse selected maximum?",
+   "why": "Memory item 1."
+  },
+  {
+   "q": "Did you switch A/SKID and N/W STRG off?",
+   "why": "Memory item 3."
+  }
+ ],
+ "4.1": [
+  {
+   "q": "Is the fire warning still on after the agent?",
+   "why": "Step 2–4."
+  },
+  {
+   "q": "Are you on the ground and are there passengers on board?",
+   "why": "Evacuation step."
+  }
+ ],
+ "4.2": [
+  {
+   "q": "Where is the smoke or smell: cockpit, cabin, avionics bay?",
+   "why": "Step 2."
+  },
+  {
+   "q": "Are oxygen masks on and communication working?",
+   "why": "Memory items."
+  },
+  {
+   "q": "Does the smoke continue or increase?",
+   "why": "Step 3."
+  }
+ ],
+ "4.3": [
+  {
+   "q": "Forward or aft cargo?",
+   "why": "Selects the correct DISCH."
+  },
+  {
+   "q": "Is the smoke warning still on after discharge?",
+   "why": "Step 3–4."
+  }
+ ],
+ "4.4": [
+  {
+   "q": "Did the cabin crew find the source?",
+   "why": "Step 2–3."
+  },
+  {
+   "q": "Is there still smoke after extinguishing?",
+   "why": "Step 4."
+  }
+ ],
+ "5.1": [
+  {
+   "q": "Which hydraulic systems show low pressure?",
+   "why": "Confirms G+Y versus single failure."
+  },
+  {
+   "q": "Have you extended the gear manually?",
+   "why": "§3.2."
+  },
+  {
+   "q": "What is the landing distance required?",
+   "why": "Performance check."
+  }
+ ],
+ "5.2": [
+  {
+   "q": "Does ELEC PUMP B restore pressure?",
+   "why": "Step 1–2."
+  },
+  {
+   "q": "Which flap configuration can you reach?",
+   "why": "Step 3."
+  }
+ ],
+ "5.3": [
+  {
+   "q": "Is the display showing USE MAN PITCH TRIM?",
+   "why": "Step 4."
+  },
+  {
+   "q": "What caused the downgrade (hydraulics, ADR, computer)?",
+   "why": "Selects the linked entry."
+  }
+ ],
+ "5.4": [
+  {
+   "q": "Do all three airspeed indications disagree?",
+   "why": "Confirms entry."
+  },
+  {
+   "q": "Are you above or below transition altitude?",
+   "why": "Selects pitch/thrust table."
+  }
+ ],
+ "6.1": [
+  {
+   "q": "What is the cabin altitude and is it increasing?",
+   "why": "Confirms entry."
+  },
+  {
+   "q": "Are your oxygen masks on and communication established?",
+   "why": "Memory items."
+  },
+  {
+   "q": "What is the safe altitude (MEA) in your area?",
+   "why": "Step 2."
+  }
+ ],
+ "6.2": [
+  {
+   "q": "Is the RAT deployed?",
+   "why": "Step 2."
+  },
+  {
+   "q": "Which displays are available?",
+   "why": "Confirms emergency configuration."
+  },
+  {
+   "q": "Where is the nearest suitable runway?",
+   "why": "Step 5."
+  }
+ ],
+ "7.1": [
+  {
+   "q": "Does FOB match FOB + F.USED?",
+   "why": "Step 1."
+  },
+  {
+   "q": "Do you see fuel leaking from an engine or wing?",
+   "why": "Step 2."
+  }
+ ],
+ "7.2": [
+  {
+   "q": "What is your fuel on board and predicted landing fuel?",
+   "why": "Step 1–2."
+  },
+  {
+   "q": "Is your ACT transfer working?",
+   "why": "A321 only."
+  }
+ ],
+ "8.1": [
+  {
+   "q": "Reactive or predictive windshear?",
+   "why": "Selects action."
+  },
+  {
+   "q": "Are you above or below 1,000 ft?",
+   "why": "Step 2."
+  }
+ ],
+ "8.2": [
+  {
+   "q": "Which GPWS call did you hear?",
+   "why": "Distinguishes caution from warning."
+  },
+  {
+   "q": "Is the warning still active?",
+   "why": "Step 2."
+  }
+ ],
+ "8.3": [
+  {
+   "q": "TA or RA?",
+   "why": "Step 1 or 2."
+  },
+  {
+   "q": "Are you following the red/green arc?",
+   "why": "Step 2."
+  }
+ ],
+ "8.4": [
+  {
+   "q": "Is the stall warning still sounding?",
+   "why": "Step 1."
+  },
+  {
+   "q": "Is the airspeed indication reliable?",
+   "why": "§5.4."
+  }
+ ],
+ "8.5": [
+  {
+   "q": "What speed are you at and what is VMO?",
+   "why": "Confirms entry."
+  },
+  {
+   "q": "Is the autopilot engaged?",
+   "why": "Step 3."
+  }
+ ],
+ "9.1": [
+  {
+   "q": "What is your ground speed and V1?",
+   "why": "Steps 1–3."
+  },
+  {
+   "q": "Did the aircraft stop and are brakes hot?",
+   "why": "§3.4."
+  }
+ ],
+ "9.2": [
+  {
+   "q": "Did you feel or hear a tail contact?",
+   "why": "Step 1."
+  },
+  {
+   "q": "Is the cabin pressure stable?",
+   "why": "Step 2–3."
+  },
+  {
+   "q": "Which aircraft type?",
+   "why": "Selects A320 or A321 angle."
+  }
+ ],
+ "9.3": [
+  {
+   "q": "Do any engine parameters look abnormal?",
+   "why": "Step 2."
+  },
+  {
+   "q": "Is the airspeed reliable?",
+   "why": "Step 3."
+  }
+ ],
+ "9.4": [
+  {
+   "q": "Are you above or below the decision altitude?",
+   "why": "Decides go-around."
+  },
+  {
+   "q": "Is one engine out?",
+   "why": "Step 3."
+  }
+ ],
+ "9.5": [
+  {
+   "q": "What is your landing weight and runway length?",
+   "why": "Step 1."
+  },
+  {
+   "q": "Is the runway wet or contaminated?",
+   "why": "Step 5."
+  }
+ ],
+ "9.6": [
+  {
+   "q": "Is there fire or smoke outside the aircraft on one side?",
+   "why": "Step 2."
+  },
+  {
+   "q": "Are passengers still on board?",
+   "why": "Step 1."
+  }
+ ]
+}

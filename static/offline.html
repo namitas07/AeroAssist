@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEROASSIST · Offline checklists</title>
+<style>
+  body{margin:0;font:18px/1.5 system-ui,sans-serif;background:#f4f7fb;color:#12202f}
+  .wrap{max-width:860px;margin:0 auto;padding:16px}
+  .banner{background:#fbbf24;font-weight:700;padding:10px 14px;border-radius:12px}
+  select{width:100%;font:inherit;padding:14px;margin:14px 0;border-radius:12px;border:2px solid #4a5568}
+  ol{list-style:none;padding:0;margin:0}
+  li{border:1px solid #9db1c7;border-radius:12px;padding:12px;margin:8px 0;background:#fff}
+  li.done{background:#dff7ee;border-color:#2dd4a7}
+  label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-weight:700}
+  input[type=checkbox]{width:28px;height:28px;flex:none}
+  .cue,.alt{font-size:15px;margin:4px 0 0 40px;font-weight:400}
+  .box{border:1px solid #9db1c7;border-radius:12px;padding:12px;margin-top:12px;background:#fff}
+  .box h3{margin:0 0 6px;font-size:16px} .box ul{margin:0;padding-left:22px}
+  #prog{font-weight:700;margin:6px 0}
+</style></head><body><div class="wrap">
+<h1>Offline checklists</h1>
+<div class="banner">Manual reference only. The AI is not running. Follow the approved manual.</div>
+<div id="src" style="font-size:14px;margin-top:6px"></div>
+<select id="sel" aria-label="Checklist"></select>
+<div id="prog"></div><ol id="steps"></ol><div id="extra"></div>
+<p><a href="/">Back to AEROASSIST</a></p>
+<script>
+const $ = id => document.getElementById(id);
+let data = null;
+async function load() {
+  try {
+    const r = await fetch("/api/sheets", { cache: "no-store" });
+    if (!r.ok) throw 0;
+    const t = await r.text(); data = JSON.parse(t);
+    try { localStorage.setItem("aeroassist.sheets", t); } catch (e) {}
+    $("src").textContent = "Loaded from server.";
+  } catch (e) {
+    try { data = JSON.parse(localStorage.getItem("aeroassist.sheets") || "null"); } catch (e2) {}
+    if (data) $("src").textContent = "Loaded from the copy saved in this browser.";
+  }
+  if (!data || !data.sheets) { $("src").textContent = "No saved copy yet. Open this page once while online."; return; }
+  const sel = $("sel"); sel.replaceChildren();
+  Object.entries(data.sheets).forEach(([k, v]) => sel.append(new Option(k + " · " + v.title, k)));
+  sel.onchange = () => show(sel.value); show(sel.value);
+}
+function box(title, items) {
+  const d = document.createElement("div"); d.className = "box";
+  const h = document.createElement("h3"); h.textContent = title; d.append(h);
+  const u = document.createElement("ul");
+  items.forEach(t => { const l = document.createElement("li"); l.style.cssText = "border:0;padding:0;margin:3px 0;background:none"; l.textContent = t; u.append(l); });
+  d.append(u); return d;
+}
+function show(k) {
+  const sh = data.sheets[k], ol = $("steps"), ex = $("extra");
+  ol.replaceChildren(); ex.replaceChildren();
+  const upd = () => { const n = ol.querySelectorAll("input:checked").length; $("prog").textContent = n + " of " + sh.steps.length + " steps done"; };
+  sh.steps.forEach(st => {
+    const li = document.createElement("li"), lab = document.createElement("label"), cb = document.createElement("input");
+    cb.type = "checkbox"; cb.onchange = () => { li.classList.toggle("done", cb.checked); upd(); };
+    lab.append(cb, document.createTextNode(st.n + ". " + st.action)); li.append(lab);
+    if (st.cue) { const c = document.createElement("div"); c.className = "cue"; c.textContent = "Check: " + st.cue; li.append(c); }
+    if (st.alt) { const a = document.createElement("div"); a.className = "alt"; a.textContent = "If it fails: " + st.alt; li.append(a); }
+    ol.append(li);
+  });
+  upd();
+  if (sh.stop && sh.stop.length) ex.append(box("Stop conditions", sh.stop.map(s => s.text)));
+  if (sh.ssp && sh.ssp.length) ex.append(box("Safe-state picture", sh.ssp));
+  if (sh.escalation) ex.append(box("Escalation", [sh.escalation]));
+  if (sh.main_page) ex.append(box("Manual reference", ["Main page " + sh.main_page + (sh.sheet_page ? " · sheet page " + sh.sheet_page : "")]));
+}
+load();
+</script>
+<script src="/static/cockpit.js"></script>
+</div></body></html>

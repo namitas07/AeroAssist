@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEROASSIST · Flight Safety Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#06111d; --bg2:#081a2b; --card:rgba(12,30,48,.78); --card2:rgba(18,42,64,.7);
+    --line:rgba(120,175,215,.17); --line2:rgba(120,175,215,.30);
+    --txt:#eaf4ff; --mut:#8fa8c2; --cyan:#2fd8ee; --blue:#1d8fff; --ok:#2be37c; --red:#ff4d5e; --amber:#fbbf24;
+    --c1:#29d9f0; --c2:#1d8fff;
+  }
+  * { box-sizing:border-box; }
+  html { color-scheme:dark; }
+  body { margin:0; min-height:100vh; color:var(--txt); background:var(--bg);
+         font:16.5px/1.45 Inter, system-ui, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Bengali", sans-serif; }
+  body::before { content:""; position:fixed; inset:0; z-index:-2;
+    background:radial-gradient(900px 600px at 70% -10%, rgba(29,143,255,.16), transparent 60%),
+               radial-gradient(700px 600px at 0% 100%, rgba(47,216,238,.10), transparent 60%),
+               linear-gradient(180deg, #071524 0%, #06101c 100%); }
+  button, select, input { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  .ico { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .hidden { display:none !important; }
+
+  /* ---------------- shell ---------------- */
+  :root { --z:.9; }
+  @media (max-width:900px) { :root { --z:1; } }
+  .app { zoom:var(--z); display:grid; grid-template-columns:228px minmax(0,1fr); grid-template-rows:auto 1fr; min-height:calc(100vh / var(--z)); }
+  .titlebar { grid-column:1 / -1; display:flex; align-items:center; gap:0; height:96px; border-bottom:1px solid var(--line);
+              background:linear-gradient(180deg, rgba(10,26,42,.95), rgba(8,20,34,.85)); }
+  .logo-tile { width:104px; height:96px; display:grid; place-items:center; background:linear-gradient(135deg,#0b2740,#0a1d31);
+               border-right:1px solid var(--line); border-bottom-right-radius:22px; }
+  .logo-tile svg { width:50px; height:50px; fill:#2fd0f0; filter:drop-shadow(0 0 10px rgba(47,208,240,.55)); }
+  .brand { padding:0 18px; }
+  .brand h1 { margin:0; font-size:28px; font-weight:800; letter-spacing:1.5px; line-height:1.1; }
+  .brand div { color:#c4d6e8; font-size:18px; line-height:1.2; }
+  .winctl { margin-left:auto; display:flex; gap:26px; padding-right:34px; color:#b6c9dc; }
+  .winctl button { background:none; border:0; padding:4px; display:grid; place-items:center; color:inherit; }
+  .winctl button:hover { color:#fff; }
+  .winctl .ico { width:26px; height:26px; }
+  .winctl .deco { pointer-events:none; opacity:.9; }
+
+  /* ---------------- sidebar ---------------- */
+  .side { position:sticky; top:0; align-self:start; height:calc(100vh / var(--z) - 96px); min-height:520px; padding:44px 13px 0; overflow:hidden;
+          border-right:1px solid var(--line); background:linear-gradient(180deg, rgba(8,22,36,.9), rgba(6,16,28,.95)); }
+  .nav { display:flex; flex-direction:column; gap:6px; position:relative; z-index:2; }
+  .nav a, .nav button { display:flex; align-items:center; gap:16px; width:100%; padding:14px 22px; border:0; border-radius:12px; background:none;
+          color:#e6f1fb; font-size:17px; font-weight:500; text-decoration:none; text-align:left; transition:background .2s; }
+  .nav a:hover, .nav button:hover { background:rgba(47,216,238,.08); }
+  .nav .active { background:linear-gradient(90deg, rgba(23,111,140,.75), rgba(16,70,100,.7)); border:1px solid rgba(47,216,238,.25); font-weight:600; }
+  .nav .ico { width:26px; height:26px; color:#b9d4ea; }
+  .nav .active .ico { color:#4fdcf2; }
+  .badge { margin-left:auto; min-width:32px; height:32px; padding:0 9px; border-radius:16px; display:grid; place-items:center;
+           background:#e2384f; color:#fff; font-weight:700; font-size:16px; box-shadow:0 0 14px rgba(226,56,79,.5); }
+  .wing { position:absolute; left:0; bottom:0; width:100%; height:330px; pointer-events:none; z-index:1; }
+
+  /* ---------------- main ---------------- */
+  .main { padding:22px 28px 30px 26px; min-width:0; }
+  .topbar { display:flex; align-items:center; gap:14px; }
+  .selbar { flex:1; display:flex; align-items:stretch; min-width:0; border:1px solid var(--line); border-radius:18px; background:var(--card); height:60px; }
+  .sel { position:relative; flex:1 1 0; display:flex; align-items:center; gap:12px; padding:0 16px; min-width:0; }
+  .sel:first-child { flex:1.55 1 0; } .sel:last-child { flex:1.35 1 0; }
+  .sel + .sel::before { content:""; position:absolute; left:0; top:14px; bottom:14px; width:1px; background:var(--line2); }
+  .sel .ico { width:26px; height:26px; color:#c7dbee; }
+  .sel select { appearance:none; -webkit-appearance:none; background:transparent; border:0; outline:0; width:100%; padding:0 22px 0 0; font-size:16px; font-weight:500;
+                cursor:pointer; text-overflow:ellipsis; }
+  .sel select option { background:#0c1b2c; color:#e8f3ff; }
+  .sel .chev { position:absolute; right:14px; width:16px; height:16px; color:#c7dbee; pointer-events:none; }
+  .online { display:inline-flex; align-items:center; gap:12px; height:52px; padding:0 22px; border-radius:26px; font-weight:700; font-size:16px; letter-spacing:.3px; white-space:nowrap;
+            color:#46f08c; background:rgba(20,120,70,.22); border:1.5px solid rgba(43,227,124,.55); }
+  .online i { width:14px; height:14px; border-radius:50%; background:#2be37c; box-shadow:0 0 10px #2be37c; }
+  .online.off { color:#ff8d98; background:rgba(120,20,30,.25); border-color:rgba(255,77,94,.55); }
+  .online.off i { background:#ff4d5e; box-shadow:0 0 10px #ff4d5e; }
+
+  .grid { display:grid; grid-template-columns:minmax(0,1.38fr) minmax(0,1fr); gap:22px; margin-top:22px; align-items:stretch; }
+  .col { display:flex; flex-direction:column; gap:22px; min-width:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; backdrop-filter:blur(14px);
+          box-shadow:0 18px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04); }
+  .card h2 { margin:0; font-size:20px; font-weight:600; }
+
+  /* ---------------- voice stage ---------------- */
+  .voice { padding:20px 24px 24px; text-align:center; }
+  .statusrow { display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+  .pill { display:inline-flex; align-items:center; gap:10px; padding:9px 24px; border-radius:999px; font-weight:600; font-size:19px;
+          color:#46f08c; background:rgba(20,120,70,.2); border:1.5px solid rgba(43,227,124,.5); }
+  .pill .dot { width:13px; height:13px; border-radius:50%; background:#2be37c; box-shadow:0 0 10px #2be37c; }
+  .vbadge { font-size:12.5px; font-weight:700; padding:6px 13px; border-radius:999px; border:1px solid var(--line); color:var(--mut); }
+  .vbadge.female { color:#ffc1dc; border-color:rgba(255,143,177,.5); background:rgba(255,143,177,.12); }
+  .vbadge.male { color:#b9ccff; border-color:rgba(108,140,255,.5); background:rgba(108,140,255,.12); }
+
+  .stage { position:relative; height:250px; margin-top:4px; }
+  .stage canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .micwrap { position:absolute; left:50%; top:50%; width:196px; height:196px; transform:translate(-50%,-50%); }
+  .micwrap::before, .micwrap::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:1.5px solid rgba(47,216,238,.35); animation:ring 3.2s ease-out infinite; }
+  .micwrap::after { animation-delay:1.6s; }
+  @keyframes ring { 0% { transform:scale(.92); opacity:.8; } 100% { transform:scale(1.5); opacity:0; } }
+  .mic { position:absolute; inset:0; border-radius:50%; display:grid; place-items:center; color:#fff;
+         transform:scale(calc(1 + var(--lvl,0) * .10));
+         background:radial-gradient(circle at 50% 38%, #12507a 0%, #0a2c4d 55%, #071f38 100%);
+         border:5px solid var(--c1);
+         box-shadow:0 0 0 7px rgba(47,216,238,.14), 0 0 40px color-mix(in srgb, var(--c1) 70%, transparent), inset 0 0 34px rgba(47,216,238,.30);
+         transition:border-color .25s, box-shadow .25s; }
+  .mic:hover { filter:brightness(1.12); }
+  .mic:disabled { opacity:.6; cursor:default; }
+  .mic svg { width:50px; height:50px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .mic .i-stop { display:none; fill:#fff; stroke:none; } .mic.on .i-mic { display:none; } .mic.on .i-stop { display:block; }
+  .mic.wait { opacity:.65; }
+
+  .v-title { margin:2px 0 0; font-size:28px; font-weight:600; }
+  .v-sub { color:#b7c9db; font-size:18px; margin-top:4px; }
+  .v-actions { display:flex; justify-content:center; gap:30px; margin-top:22px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:12px; height:56px; padding:0 30px; border-radius:14px; font-size:19px; font-weight:600;
+         color:#eef7ff; background:rgba(14,36,56,.85); border:1.5px solid var(--line2); transition:filter .2s, transform .2s; text-decoration:none; }
+  .btn:hover { filter:brightness(1.2); transform:translateY(-1px); }
+  .btn .ico { width:26px; height:26px; }
+  .btn.wake.on { background:linear-gradient(180deg, rgba(18,110,140,.75), rgba(12,76,104,.8)); border-color:#35d8ee; color:#d8fbff; box-shadow:0 0 18px rgba(47,216,238,.25); }
+  .btn.danger { color:#ffd9de; background:rgba(120,25,40,.55); border-color:rgba(255,77,94,.7); }
+  .btn.danger .ico { color:#ff6f7e; }
+
+  .typed { display:flex; gap:10px; margin-top:18px; }
+  .typed input { flex:1; min-width:0; padding:13px 16px; border-radius:12px; background:rgba(8,22,36,.9); border:1px solid var(--line2); font-size:16px; }
+  .typed input:focus { outline:2px solid rgba(47,216,238,.5); }
+  .ask { border:0; border-radius:12px; padding:0 26px; font-weight:700; color:#04202c; background:linear-gradient(135deg,#35e0f4,#1d9bff); }
+  .ask:disabled { opacity:.6; }
+  .ex { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+  .ex button { font-size:13px; font-weight:600; border-radius:999px; padding:6px 14px; border:1px solid var(--line2); background:rgba(14,36,56,.7); }
+  .ex button:hover { background:rgba(30,70,100,.7); }
+
+  /* ---------------- transcript ---------------- */
+  .tr { padding:20px 24px 22px; }
+  .tr-head { display:flex; align-items:center; gap:16px; }
+  .tr-head .ico { width:30px; height:30px; color:#b9d4ea; }
+  .tr-head h2 { font-size:21px; }
+  .tr-state { margin-left:auto; display:inline-flex; align-items:center; gap:10px; padding:8px 18px; border-radius:999px; font-size:15px; color:#c4d6e8;
+              background:rgba(30,60,90,.55); border:1px solid var(--line2); }
+  .tr-state i { width:11px; height:11px; border-radius:50%; background:#7d93ab; }
+  .st-listening .tr-state i, .st-hearing .tr-state i { background:#ff6b81; animation:blink 1s infinite; }
+  .st-thinking .tr-state i, .st-connecting .tr-state i { background:var(--amber); animation:blink .6s infinite; }
+  .st-speaking .tr-state i { background:var(--ok); animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.3; } }
+  .tr-body { margin-top:16px; padding-top:16px; border-top:1px solid var(--line); display:flex; gap:16px; }
+  .tr-body::before { content:""; width:1.5px; background:var(--line2); flex:none; }
+  #tx { flex:1; min-height:40px; font-size:clamp(19px, 2.4vw, 26px); line-height:1.35; font-weight:500; word-break:break-word; }
+  #tx.empty { color:#8ca3ba; font-size:20px; font-weight:400; font-style:italic; }
+  #tx.stale { color:var(--mut); }
+  #tx .caret { display:inline-block; width:3px; height:1.05em; background:var(--cyan); border-radius:2px; margin-left:3px; vertical-align:-3px; animation:blink 1s infinite; }
+  #tx .mask { color:#ffb3c6; background:rgba(255,107,129,.18); border-radius:6px; padding:0 6px; letter-spacing:1px; }
+  .subtitle { color:#a9c3dc; font-size:14.5px; margin-top:8px; }
+  .hint { color:#6f8aa5; font-size:12px; margin-top:10px; }
+
+  /* ---------------- right column ---------------- */
+  .fctx { padding:20px 24px 14px; position:relative; overflow:hidden; min-height:190px; }
+  .card-title { display:flex; align-items:center; gap:16px; }
+  .card-title .ico { width:30px; height:30px; color:#b9d4ea; }
+  .card-title h2 { font-size:21px; }
+  .fctx .rows { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+  .kv { display:flex; gap:26px; padding:11px 0; font-size:16.5px; }
+  .kv span { width:70px; color:#9fb4c9; flex:none; }
+  .kv b { font-weight:500; position:relative; z-index:1; }
+  .fimg { position:absolute; right:14px; top:70px; width:170px; filter:drop-shadow(0 10px 14px rgba(0,0,0,.4)); }
+
+  .safety { padding:20px 24px; }
+  .safety .card-title { justify-content:flex-start; }
+  .sstate { margin-left:auto; padding:7px 22px; border-radius:999px; font-weight:600; font-size:18px; color:#46f08c; background:rgba(20,120,70,.2); border:1.5px solid rgba(43,227,124,.55); }
+  .sstate.bad { color:#ffb0ba; background:rgba(160,30,48,.3); border-color:rgba(255,77,94,.7); }
+  .sline { display:flex; align-items:center; gap:18px; margin-top:14px; font-size:16.5px; padding-left:8px; }
+  .okc { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:#2be37c; background:rgba(20,120,70,.25); border:1.5px solid rgba(43,227,124,.5); flex:none; }
+  .okc .ico { width:24px; height:24px; stroke-width:2.4; }
+  .okc.bad { color:#ff6f7e; background:rgba(160,30,48,.25); border-color:rgba(255,77,94,.6); }
+  .okc.vm { color:#4fdcf2; background:rgba(20,80,120,.35); border-color:rgba(47,216,238,.35); }
+
+  .activity { padding:20px 24px 12px; flex:1; }
+  .activity .viewall { margin-left:auto; background:none; border:0; color:#35c8ea; font-size:16px; display:inline-flex; gap:8px; align-items:center; }
+  .activity .viewall .ico { width:18px; height:18px; }
+  #actList { margin-top:12px; border-top:1px solid var(--line); }
+  .act { display:flex; align-items:center; gap:16px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .act:last-child { border-bottom:0; }
+  .act .t { font-size:17.5px; font-weight:500; line-height:1.25; }
+  .act .s { color:#9fb4c9; font-size:15px; }
+  .act time { margin-left:auto; color:#c2d3e3; font-size:15.5px; white-space:nowrap; }
+  .act .okc { width:46px; height:46px; }
+  #actList:not(.all) .act:nth-child(n+4) { display:none; }
+  #actList.all { max-height:420px; overflow:auto; }
+
+  /* ---------------- quick actions ---------------- */
+  .quick { display:flex; align-items:center; gap:30px; margin-top:22px; padding:20px 30px; flex-wrap:wrap; }
+  .quick .qt { display:flex; align-items:center; gap:16px; padding-right:30px; border-right:1px solid var(--line2); font-size:21px; font-weight:600; }
+  .quick .qt .ico { width:34px; height:34px; color:#35c8ea; }
+  .quick .btn { height:54px; padding:0 34px; }
+
+  /* ---------------- answer cards ---------------- */
+  #out { margin-top:22px; }
+  #out .card { padding:22px; margin-bottom:18px; animation:rise .35s ease both; }
+  @keyframes rise { from { opacity:0; transform:translateY(10px); } }
+  .you { color:#9fb4c9; font-size:15px; border-left:3px solid var(--cyan); padding-left:12px; margin-bottom:14px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .chip { font-size:12.5px; font-weight:700; padding:4px 12px; border-radius:999px; border:1px solid var(--line2); color:#a9c3dc; background:rgba(20,50,76,.5); }
+  .chip.ok { color:#9ff3d9; background:rgba(45,212,167,.14); border-color:rgba(45,212,167,.45); }
+  .chip.abstain { color:#ffe19a; background:rgba(251,191,36,.14); border-color:rgba(251,191,36,.45); }
+  .chip.general, .chip.memory { color:#ffe19a; background:rgba(251,191,36,.14); border-color:rgba(251,191,36,.45); }
+  .chip.security { color:#ffb3bd; background:rgba(255,107,129,.16); border-color:rgba(255,107,129,.5); }
+  .chip.speed { color:#a6e6ff; background:rgba(56,189,248,.14); border-color:rgba(56,189,248,.45); }
+  .intro { font-size:20px; font-weight:700; margin:0 0 12px; }
+  ol.steps { list-style:none; margin:0; padding:0; counter-reset:s; }
+  ol.steps li { --c:var(--cyan); counter-increment:s; display:flex; gap:12px; align-items:flex-start; padding:13px 15px; margin-bottom:9px;
+                background:rgba(20,50,76,.45); border:1px solid var(--line); border-left:5px solid var(--c); border-radius:14px; font-size:17.5px; }
+  ol.steps li:nth-child(6n+2) { --c:#a78bfa; } ol.steps li:nth-child(6n+3) { --c:#ff6b81; }
+  ol.steps li:nth-child(6n+4) { --c:var(--amber); } ol.steps li:nth-child(6n+5) { --c:var(--ok); } ol.steps li:nth-child(6n) { --c:#38bdf8; }
+  ol.steps li::before { content:counter(s); flex:none; width:27px; height:27px; border-radius:50%; display:grid; place-items:center;
+                font-size:13px; font-weight:800; color:#06182a; background:var(--c); margin-top:1px; }
+  .ph { background:rgba(251,191,36,.2); color:#ffe19a; border-radius:6px; padding:0 5px; font-weight:700; font-size:.92em; }
+  .verify { margin-top:12px; padding:13px 15px; border-radius:14px; background:rgba(29,143,255,.12); border:1px solid rgba(29,143,255,.35); color:#c9e2ff; font-size:15px; }
+  .plain { font-size:17.5px; white-space:pre-wrap; }
+  .srch { font-size:11px; font-weight:700; letter-spacing:3px; color:var(--cyan); margin-bottom:6px; }
+  .src { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); font-size:14.5px; }
+  .src:first-of-type { border-top:0; }
+  .score { display:flex; align-items:center; gap:8px; color:var(--mut); font-size:12px; white-space:nowrap; }
+  .bar { width:64px; height:7px; border-radius:7px; background:rgba(255,255,255,.1); overflow:hidden; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg, #38bdf8, var(--ok)); }
+
+  footer { color:#6f8aa5; font-size:12.5px; margin-top:26px; text-align:center; }
+  #sec { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); font-size:14.5px; font-weight:600; color:var(--txt); background:rgba(10,28,46,.95);
+         border:1px solid var(--line2); border-radius:999px; padding:10px 22px; display:none; box-shadow:0 10px 30px rgba(0,0,0,.5); backdrop-filter:blur(12px); z-index:50; }
+
+  /* ---------------- state colours ---------------- */
+  .st-thinking, .st-connecting { --c1:#fbbf24; --c2:#ff9f43; }
+  .st-speaking { --c1:#2be37c; --c2:#2fd8ee; }
+  .st-listening .pill, .st-hearing .pill { color:#9bf3ff; background:rgba(20,100,130,.25); border-color:rgba(47,216,238,.6); }
+  .st-listening .pill .dot, .st-hearing .pill .dot { background:#2fd8ee; box-shadow:0 0 10px #2fd8ee; animation:blink 1.1s infinite; }
+  .st-thinking .pill, .st-connecting .pill { color:#ffe19a; background:rgba(120,90,10,.25); border-color:rgba(251,191,36,.6); }
+  .st-thinking .pill .dot, .st-connecting .pill .dot { background:var(--amber); box-shadow:0 0 10px var(--amber); animation:blink .6s infinite; }
+
+  /* BIGGER-TEXT: lift the smallest type */
+  .vbadge{font-size:14px} .ex button{font-size:15px} .subtitle{font-size:16.5px} .hint{font-size:14px}
+  .chip{font-size:14px} .srch{font-size:13px} .src{font-size:16px} .score{font-size:14px}
+  .cl-sub{font-size:15.5px!important} .cl-cue,.cl-alt{font-size:15.5px!important} .cl-pill{font-size:14px!important}
+  .cl-badge{font-size:14px!important} .cl-cite{font-size:15px!important} .cl-mono{font-size:14.5px!important}
+  .cl-box h4{font-size:15px!important} .cl-act{font-size:17px!important} .cl button{font-size:16px!important}
+
+  /* ---------------- responsive ---------------- */
+  @media (max-width:1180px) {
+    .grid { grid-template-columns:1fr; }
+    .selbar { flex-wrap:wrap; height:auto; }
+    .sel { flex:1 1 45%; height:56px; }
+    .topbar { flex-wrap:wrap; }
+  }
+  @media (max-width:860px) {
+    .app { grid-template-columns:1fr; }
+    .side { position:static; height:auto; min-height:0; padding:10px; border-right:0; border-bottom:1px solid var(--line); }
+    .nav { flex-direction:row; overflow-x:auto; gap:4px; }
+    .nav a, .nav button { width:auto; padding:10px 14px; font-size:15px; white-space:nowrap; gap:10px; }
+    .nav .ico { width:22px; height:22px; }
+    .wing { display:none; }
+    .titlebar { height:76px; } .logo-tile { width:76px; height:76px; } .brand h1 { font-size:22px; } .brand div { font-size:14px; }
+    .winctl { gap:12px; padding-right:14px; } .winctl .deco { display:none; }
+    .main { padding:16px 14px 26px; }
+    .stage { height:230px; } .micwrap { width:150px; height:150px; }
+    .btn { padding:0 18px; font-size:16px; height:50px; } .v-actions { gap:12px; }
+    .quick { gap:14px; padding:16px; } .quick .qt { border:0; padding:0; width:100%; }
+    .fimg { width:150px; top:70px; }
+  }
+  @media (max-width:600px) {
+    .sel { flex:1 1 100% !important; height:52px; }
+    .sel + .sel::before { left:14px; right:14px; top:0; bottom:auto; width:auto; height:1px; }
+    .online { width:100%; justify-content:center; }
+    .fimg { position:static; display:block; width:170px; margin:6px auto 0; }
+    .v-actions .btn { width:100%; }
+  }
+  #wakeButton { display:none !important; }
+  /* SMOOTH-MIC: icons cross-fade, instant press feedback, gentle pulse while connecting */
+  .mic svg { grid-area:1/1; transition:opacity .18s ease, transform .22s cubic-bezier(.2,.9,.3,1.2); }
+  .mic .i-mic, .mic .i-stop { display:block !important; }
+  .mic .i-mic { opacity:1; transform:scale(1); }
+  .mic .i-stop { opacity:0; transform:scale(.55); }
+  .mic.on .i-mic { opacity:0; transform:scale(.55); }
+  .mic.on .i-stop { opacity:1; transform:scale(1); }
+  .mic:active { filter:brightness(1.25); }
+  .mic.wait { opacity:1 !important; animation:micwait 1s ease-in-out infinite; }
+  @keyframes micwait { 50% { box-shadow:0 0 0 12px rgba(47,216,238,.22), 0 0 46px rgba(47,216,238,.7), inset 0 0 34px rgba(47,216,238,.35); } }
+  /* CLICK-FIX: the decorative rings sat on top of the button and swallowed the tap */
+  .micwrap::before, .micwrap::after, .stage canvas { pointer-events:none; }
+  .micwrap { z-index:3; }
+  .mic { z-index:2; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<!-- ============ icon sprite ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h0M7 8v8M11 4v16M15 7v10M19 10v4M22 12h0"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-7"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></symbol>
+    <symbol id="i-micw" viewBox="0 0 24 24"><rect x="9" y="3" width="5" height="10" rx="2.5"/><path d="M6.5 11a5 5 0 0 0 10 0M11.5 16v4M8.5 20h6"/><path d="M3 9v4M20 8v6" /></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+    <symbol id="i-micbig" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8"/></symbol>
+    <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-alarm" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0M12 1v2M3 4l1.5 1.5M21 4l-1.5 1.5"/></symbol>
+    <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+
+    <linearGradient id="fus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e8f0f8"/><stop offset="1" stop-color="#a9bccd"/></linearGradient>
+    <linearGradient id="tailg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa4ff"/><stop offset="1" stop-color="#0b4fa6"/></linearGradient>
+    <linearGradient id="wingg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f8fc"/><stop offset="1" stop-color="#8ea6bc"/></linearGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b8cff"/><stop offset="1" stop-color="#2fd8ee"/></linearGradient>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ============ title bar ============ -->
+  <header class="titlebar">
+    <div class="logo-tile"><svg viewBox="0 0 24 24" style="transform:rotate(-20deg)"><use href="#i-plane"/></svg></div>
+    <div class="brand"><h1>AEROASSIST</h1><div>Flight Safety Intelligence</div></div>
+    <div class="winctl">
+      <button type="button" id="infoBtn" aria-label="About"><svg class="ico"><use href="#i-info"/></svg></button>
+      <button type="button" class="deco" aria-hidden="true" tabindex="-1"><svg class="ico"><use href="#i-min"/></svg></button>
+      <button type="button" id="fsBtn" aria-label="Toggle full screen"><svg class="ico"><use href="#i-max"/></svg></button>
+      <button type="button" class="deco" aria-hidden="true" tabindex="-1"><svg class="ico"><use href="#i-x"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ============ sidebar ============ -->
+  <aside class="side">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="active" href="/"><svg class="ico"><use href="#i-home"/></svg>Home</a>
+      <a href="/alert"><svg class="ico"><use href="#i-bell"/></svg>Alerts<span class="badge hidden" id="alertBadge">0</span></a>
+      <a href="/ground"><svg class="ico"><use href="#i-doc"/></svg>Incident Log</a>
+    </nav>
+
+    <!-- decorative wing + clouds -->
+    <svg class="wing" viewBox="0 0 228 330" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#143f6b"/><stop offset=".55" stop-color="#2a74b4"/><stop offset="1" stop-color="#7cc0ee"/></linearGradient>
+        <linearGradient id="wgTop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfe6fb" stop-opacity=".0"/><stop offset=".7" stop-color="#d7f0ff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+        <linearGradient id="wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a2e" stop-opacity="0"/><stop offset="1" stop-color="#0b3050" stop-opacity=".85"/></linearGradient>
+        <filter id="blur14"><feGaussianBlur stdDeviation="13"/></filter>
+        <filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <rect width="228" height="330" fill="url(#wg2)"/>
+      <g filter="url(#blur14)" fill="#5f86ad" opacity=".6">
+        <ellipse cx="175" cy="305" rx="115" ry="42"/><ellipse cx="35" cy="322" rx="100" ry="40"/><ellipse cx="125" cy="262" rx="75" ry="24" opacity=".6"/>
+      </g>
+      <!-- wing surface -->
+      <path d="M0 214 L118 58 L150 36 L152 78 L104 168 L58 252 L0 300 Z" fill="url(#wg)"/>
+      <!-- winglet -->
+      <path d="M118 58 L150 36 L152 78 L136 92 Z" fill="#a8dcf8"/>
+      <path d="M150 36 L152 78 L146 66 Z" fill="#ffffff" opacity=".7"/>
+      <!-- leading edge highlight + panel lines -->
+      <path d="M0 214 L118 58 L150 36" stroke="url(#wgTop)" stroke-width="2.4" fill="none"/>
+      <path d="M0 262 L96 150 M0 286 L70 214 M40 230 L124 100" stroke="#0e3a63" stroke-width="1.4" fill="none" opacity=".5"/>
+      <path d="M0 300 L58 252 L104 168 L152 78" stroke="#0a2f52" stroke-width="2" fill="none" opacity=".6"/>
+      <!-- foreground cloud bank -->
+      <g filter="url(#blur6)" fill="#bcd3ea" opacity=".55"><ellipse cx="55" cy="318" rx="95" ry="26"/><ellipse cx="190" cy="330" rx="85" ry="22"/><ellipse cx="120" cy="296" rx="50" ry="12" opacity=".7"/></g>
+    </svg>
+  </aside>
+
+  <!-- ============ main ============ -->
+  <main class="main">
+
+    <div class="topbar">
+      <div class="selbar">
+        <div class="sel"><select id="airline" aria-label="Airline"><option>Meridian Airways</option></select><svg class="chev ico"><use href="#i-chev"/></svg></div>
+        <div class="sel"><svg class="ico"><use href="#i-plane"/></svg><select id="aircraft" aria-label="Aircraft"><option>A320neo</option><option>A321neo</option></select><svg class="chev ico"><use href="#i-chev"/></svg></div>
+        <div class="sel"><svg class="ico"><use href="#i-globe"/></svg><select id="lang" title="Speech language" aria-label="Speech language"><option value="hi-IN">हिन्दी</option><option value="en-IN" selected>English</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ta-IN">தமிழ்</option><option value="te-IN">తెలుగు</option><option value="mr-IN">मराठी</option><option value="bn-IN">বাংলা</option><option value="fr-FR">Français</option><option value="es-ES">Español</option><option value="de-DE">Deutsch</option><option value="ar-SA">العربية</option></select><svg class="chev ico"><use href="#i-chev"/></svg></div>
+        <div class="sel"><svg class="ico"><use href="#i-micw"/></svg><select id="replyVoice" aria-label="Reply voice"><option value="auto">Voice: Auto Estimate</option><option value="female">Voice: Kore</option><option value="male">Voice: Orus</option></select><svg class="chev ico"><use href="#i-chev"/></svg></div>
+      </div>
+      <span class="online" id="sysOnline" role="status" title="Checks the application backend only"><i></i><span id="sysText">SYSTEM ONLINE</span></span>
+    </div>
+
+    <div class="grid">
+      <!-- ---------- left column ---------- -->
+      <div class="col">
+        <section class="card voice st-idle" id="panel">
+          <div class="statusrow">
+            <span class="pill"><span class="dot"></span><span id="stText">Listening Ready</span></span>
+            <span class="vbadge hidden" id="vbadge"></span>
+          </div>
+
+          <div class="stage" id="stage">
+            <canvas id="orb"></canvas>
+            <div class="micwrap">
+              <button id="mic" class="mic" title="Speak" aria-label="Start or stop voice">
+                <svg class="i-mic" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <svg class="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="v-title">Tap and speak</div>
+          <div class="v-sub">Describe the concern, in any language.<br>Tap ▶ or say “Wake up” to start · tap ❚❚ or say “Sleep” to stop.</div>
+
+          <div class="v-actions">
+            <button type="button" id="wakeButton" class="btn wake"><svg class="ico"><use href="#i-wave"/></svg><span id="wakeLabel">Enable wake word</span></button>
+            <button type="button" id="typeBtn" class="btn"><svg class="ico"><use href="#i-kbd"/></svg>Type Instead</button>
+          </div>
+
+          <div id="typedBox" class="hidden">
+            <div class="typed">
+              <input id="q" placeholder="type the concern here" autocomplete="off">
+              <button id="send" class="ask">Ask</button>
+            </div>
+            <div class="ex" id="ex">
+              <button>Engine 2 vibration is high</button>
+              <button>इंजन में आग लगी है</button>
+              <button>Oil pressure low on engine 1</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card tr st-idle" id="trCard" aria-label="Live transcript">
+          <div class="tr-head">
+            <svg class="ico"><use href="#i-doc"/></svg>
+            <h2>Live Transcript</h2>
+            <span class="tr-state"><i></i><span id="trState">Awaiting input</span></span>
+          </div>
+          <div class="tr-body">
+            <div id="tx" class="empty" aria-live="polite">Your recognized speech will appear here...</div>
+          </div>
+          <div id="englishSubtitle" class="subtitle" aria-live="polite"></div>
+          <div class="hint">Automatic voice choice is a pitch estimate, not a reliable gender identification. You can choose a voice above.</div>
+        </section>
+      </div>
+
+      <!-- ---------- right column ---------- -->
+      <div class="col">
+        <section class="card fctx">
+          <div class="card-title"><svg class="ico"><use href="#i-plane"/></svg><h2>Flight Context</h2></div>
+          <div class="rows">
+            <div class="kv"><span>Airline</span><b id="ctxAirline">Meridian Airways</b></div>
+            <div class="kv"><span>Aircraft</span><b id="ctxAircraft">A320neo</b></div>
+          </div>
+          <!-- side-view airliner -->
+          <svg class="fimg" viewBox="0 0 400 150" aria-hidden="true">
+            <g transform="rotate(-6 200 80)">
+              <path d="M66 84 L18 100 L46 102 L100 88 Z" fill="#9db3c8"/>
+              <path d="M232 92 L282 92 L190 138 L140 138 Z" fill="url(#wingg)"/>
+              <path d="M232 92 L282 92 L270 98 L226 98 Z" fill="#ffffff" opacity=".6"/>
+              <path d="M140 138 L128 112 L146 136 Z" fill="#2c8cf0"/>
+              <path d="M24 12 L52 12 L108 68 L50 68 Z" fill="url(#tailg)"/>
+              <path d="M28 20 L40 20 L80 60 L54 60 Z" fill="#8fd0ff" opacity=".35"/>
+              <path d="M236 98 L262 98 L262 106 L236 106 Z" fill="#9db3c8"/>
+              <rect x="222" y="104" width="70" height="25" rx="12.5" fill="#cdd9e5"/>
+              <rect x="222" y="104" width="70" height="10" rx="5" fill="#f4f8fb" opacity=".85"/>
+              <ellipse cx="291" cy="116.5" rx="6" ry="12.5" fill="#2f3a4c"/>
+              <ellipse cx="289" cy="116.5" rx="2.6" ry="7" fill="#6c7f96"/>
+              <path d="M30 58 L60 67 L332 67 C364 67 388 77 392 87 C388 95 364 99 332 99 L112 99 C72 99 42 86 30 72 Z" fill="url(#fus)"/>
+              <path d="M52 92 C150 102 300 103 384 91 C300 97 150 97 52 90 Z" fill="url(#sweep)"/>
+              <path d="M340 74 L358 74 L372 81 L344 81 Z" fill="#1e3248"/>
+              <g fill="#27425c"><circle cx="112" cy="79" r="2.4"/><circle cx="126" cy="79" r="2.4"/><circle cx="140" cy="79" r="2.4"/><circle cx="154" cy="79" r="2.4"/><circle cx="168" cy="79" r="2.4"/><circle cx="182" cy="79" r="2.4"/><circle cx="196" cy="79" r="2.4"/><circle cx="210" cy="79" r="2.4"/><circle cx="224" cy="79" r="2.4"/><circle cx="238" cy="79" r="2.4"/><circle cx="252" cy="79" r="2.4"/><circle cx="266" cy="79" r="2.4"/><circle cx="280" cy="79" r="2.4"/><circle cx="294" cy="79" r="2.4"/><circle cx="308" cy="79" r="2.4"/><circle cx="322" cy="79" r="2.4"/></g>
+            </g>
+          </svg>
+        </section>
+
+        <section class="card safety">
+          <div class="card-title"><svg class="ico"><use href="#i-shield"/></svg><h2>Safety Status</h2><span class="sstate" id="sState">Normal</span></div>
+          <div class="sline"><span class="okc" id="sIcon"><svg class="ico"><use href="#i-check"/></svg></span><span id="sText">No active safety alerts.</span></div>
+        </section>
+
+        <section class="card activity">
+          <div class="card-title"><svg class="ico"><use href="#i-clock"/></svg><h2>Recent Activity</h2>
+            <button type="button" class="viewall" id="viewAll">View All <svg class="ico"><use href="#i-arrow"/></svg></button></div>
+          <div id="actList"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ quick actions ============ -->
+    <section class="card quick">
+      <div class="qt"><svg class="ico"><use href="#i-bolt"/></svg>Quick Actions</div>
+      <a class="btn danger" href="/alert"><svg class="ico"><use href="#i-alarm"/></svg>Raise Alert</a>
+      <button type="button" class="btn" id="newReport"><svg class="ico"><use href="#i-doc"/></svg>New Report</button>
+      <a class="btn" href="/ground"><svg class="ico"><use href="#i-hist"/></svg>View History</a>
+    </section>
+
+    <!-- ============ answer cards ============ -->
+    <div id="out" class="hidden">
+      <div class="card">
+        <div id="you" class="you"></div>
+        <div class="chips" id="chips"></div>
+        <div id="reply"></div>
+      </div>
+      <div class="card" id="srcCard">
+        <div class="srch">APPROVED REFERENCES</div>
+        <div id="sources"></div>
+      </div>
+    </div>
+
+    <footer></footer>
+  </main>
+</div>
+<div id="sec"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ------------------------------ state ------------------------------ */
+const STATES = { idle:"Ready", connecting:"Connecting voice…", listening:"Listening — speak in any language",
+                 hearing:"Hearing you…", thinking:"Checking approved documents…", speaking:"Speaking the verified reply…" };
+const TR_STATES = { idle:"Awaiting input", connecting:"Connecting", listening:"Listening", hearing:"Hearing", thinking:"Processing", speaking:"Responding" };
+let uiState = "idle";
+function idleText() { return wakeEnabled ? "Listening Ready" : "Ready"; }
+function setState(s) {
+  uiState = s;
+  $("panel").className = "card voice st-" + s;
+  $("trCard").className = "card tr st-" + s;
+  $("stText").textContent = s === "idle" ? idleText() : STATES[s];
+  $("trState").textContent = TR_STATES[s];
+  if (s === "listening" || s === "hearing") srStart(); else srStop();   // browser recognizer only while the pilot's turn
+  if (s === "thinking" || s === "speaking") stopListenStart(); else stopListenStop();   // STOP-WHILE-SPEAKING
+}
+
+/* ------------------------------ recent activity ------------------------------ */
+function addActivity(title, sub, kind) {
+  const list = $("actList");
+  const row = document.createElement("div"); row.className = "act";
+  const ic = document.createElement("span"); ic.className = "okc" + (kind === "mic" ? " vm" : "");
+  ic.innerHTML = '<svg class="ico"><use href="#' + (kind === "mic" ? "i-micw" : "i-check") + '"/></svg>';
+  const box = document.createElement("div");
+  const t = document.createElement("div"); t.className = "t"; t.textContent = title;
+  const s = document.createElement("div"); s.className = "s"; s.textContent = sub;
+  box.append(t, s);
+  const tm = document.createElement("time");
+  tm.textContent = new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" });
+  row.append(ic, box, tm);
+  list.prepend(row);
+  while (list.children.length > 30) list.lastChild.remove();
+}
+$("viewAll").onclick = () => $("actList").classList.toggle("all");
+
+/* ------------------------------ transcript ------------------------------ */
+function showTx(text, opts = {}) {
+  const tx = $("tx");
+  tx.replaceChildren();
+  tx.classList.remove("empty", "stale");
+  if (!text) { tx.classList.add("empty"); tx.textContent = opts.placeholder || "Listening…"; return; }
+  text.split("•••").forEach((part, i) => {            // masked code phrases stay masked on screen
+    if (i) { const m = document.createElement("span"); m.className = "mask"; m.textContent = "•••"; tx.append(m); }
+    tx.append(document.createTextNode(part));
+  });
+  if (opts.caret) { const c = document.createElement("span"); c.className = "caret"; tx.append(c); }
+  if (opts.stale) tx.classList.add("stale");
+}
+const TX_PLACEHOLDER = "Your recognized speech will appear here...";
+
+/* ------------------------------ answer card ------------------------------ */
+function addRich(parent, s) {                         // highlight XX placeholders from the demo docs
+  s.split(/(XX+)/).forEach((part, i) => {
+    if (i % 2) { const b = document.createElement("span"); b.className = "ph"; b.textContent = part; parent.append(b); }
+    else if (part) parent.append(document.createTextNode(part));
+  });
+}
+function renderReply(box, text) {
+  box.replaceChildren();
+  const intro = [], steps = [], tail = [];
+  (text || "").split("\n").forEach(line => {
+    const m = line.match(/^\s*\d+[.)]\s+(.*\S)\s*$/);
+    if (m) steps.push(m[1]);
+    else if (line.trim()) (steps.length ? tail : intro).push(line.trim());
+  });
+  if (!steps.length) { const p = document.createElement("div"); p.className = "plain"; addRich(p, text || ""); box.append(p); return; }
+  if (intro.length) { const p = document.createElement("p"); p.className = "intro"; addRich(p, intro.join(" ")); box.append(p); }
+  const ol = document.createElement("ol"); ol.className = "steps";
+  steps.forEach(s => { const li = document.createElement("li"); const sp = document.createElement("span"); addRich(sp, s); li.append(sp); ol.append(li); });
+  box.append(ol);
+  if (tail.length) {
+    const v = document.createElement("div"); v.className = "verify";
+    tail.forEach((t, i) => { if (i) v.append(document.createElement("br")); addRich(v, t); });
+    box.append(v);
+  }
+}
+function chip(label, cls, id) {
+  const s = document.createElement("span");
+  s.className = "chip " + (cls || ""); s.textContent = label; if (id) s.id = id; return s;
+}
+function show(text, r, ms) {
+  $("out").classList.remove("hidden");
+  $("you").textContent = text;
+  $("you").classList.toggle("hidden", !text);
+  const chips = $("chips"); chips.replaceChildren();
+  const label = { ok:"Approved sources", abstain:"Cannot confirm", security:"Security", general:"General knowledge · not approved", memory:"Saved to memory" }[r.status] || r.status;
+  chips.append(chip(label, r.status));
+  if (r.language) chips.append(chip("Language: " + r.language + " · auto", ""));
+  if (r.aircraft) chips.append(chip(r.aircraft + " · revision verified", ""));
+  if (ms) chips.append(chip("⚡ lookup " + (ms / 1000).toFixed(1) + " s", "speed"));
+  renderReply($("reply"), r.reply);
+  const box = $("sources"); box.replaceChildren();
+  (r.sources || []).forEach(s => {
+    const d = document.createElement("div"); d.className = "src";
+    const a = document.createElement("span"); const cleanDocName = n => String(n || "").replace(/\s*\(\d+\)\s*$/, "").replace(/\s{2,}/g, " ").trim(); const manualTitles = {"DEMO-MEM-A32X-001": "AEROASSIST Master Emergency & Abnormal Procedures Manual", "DEMO-QRH-B": "Quick Reference Handbook", "DEMO-FCOM-C": "Flight Crew Operating Manual", "DEMO-FCOM-A": "Flight Crew Operating Manual"}; const srcParts = (s.source || "").split(" "); const manualTitle = cleanDocName(manualTitles[srcParts[0]] || "AEROASSIST Manual"); a.textContent = manualTitle + " \u00b7 " + srcParts.slice(1).join(" ") + " \u00b7 " + s.section_title + " \u00b7 " + (s.page ? "Page " + s.page : "Page unavailable");
+    const sc = document.createElement("span"); sc.className = "score";
+    const bar = document.createElement("span"); bar.className = "bar";
+    const fill = document.createElement("i"); fill.style.width = Math.max(0, Math.min(100, s.score * 100)) + "%";
+    bar.append(fill); sc.append(bar, document.createTextNode("match " + s.score));
+    d.append(a, sc); box.append(d);
+  });
+  $("srcCard").classList.toggle("hidden", !(r.sources || []).length);
+  sessionAnswers++;
+  addActivity("Concern answered", (text || "").slice(0, 46) || "Voice query", "ok");
+  $("out").scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+let sessionAnswers = 0;
+
+/* ------------------------------ typed ask ------------------------------ */
+async function ask(textArg) {
+  const text = (typeof textArg === "string" ? textArg : $("q").value).trim();
+  if (!text) return;
+  $("q").value = text;
+  $("send").disabled = true; $("send").textContent = "…";
+  try {
+    const res = await fetch("/api/ask", { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ text, aircraft: $("aircraft").value, lang: $("lang").value }) });
+    show(text, await res.json());
+  } catch (e) { show(text, { status:"abstain", language:"", reply:"Network error: " + e, sources:[] }); }
+  $("send").disabled = false; $("send").textContent = "Ask";
+}
+$("send").onclick = () => ask();
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
+document.querySelectorAll("#ex button").forEach(b => b.onclick = () => ask(b.textContent));
+$("typeBtn").onclick = () => {
+  const box = $("typedBox"); box.classList.toggle("hidden");
+  if (!box.classList.contains("hidden")) $("q").focus();
+};
+
+/* ------------------------------ audio plumbing ------------------------------ */
+const WORKLET = `class P extends AudioWorkletProcessor{
+  constructor(){super();this.b=new Int16Array(800);this.n=0;}
+  process(inputs){const ch=inputs[0][0];if(!ch)return true;
+    for(let i=0;i<ch.length;i++){const v=Math.max(-1,Math.min(1,ch[i]));
+      this.b[this.n++]=v<0?v*32768:v*32767;
+      if(this.n===800){this.port.postMessage(this.b.slice().buffer);this.n=0;}}
+    return true;}}
+registerProcessor("pcm-capture",P);`;      // 800 samples = 50 ms chunks (lower latency)
+
+let ws = null, micCtx = null, playCtx = null, micStream = null, micNode = null, analyser = null, outAn = null;
+let ready = false, nextT = 0, turnDone = false, awaitFirst = false, lastLoud = 0;
+const playing = new Set();
+
+function play(buf) {
+  if (muteIn) return;           // SMOOTH-INTERRUPT: pilot is talking over us
+  const i16 = new Int16Array(buf, 0, buf.byteLength >> 1), f = new Float32Array(i16.length);
+  for (let i = 0; i < i16.length; i++) f[i] = i16[i] / 32768;
+  const ab = playCtx.createBuffer(1, f.length, 24000); ab.copyToChannel(f, 0);
+  const s = playCtx.createBufferSource(); s.buffer = ab; s.connect(outAn);
+  const t = Math.max(playCtx.currentTime + 0.02, nextT);
+  s.start(t); nextT = t + ab.duration;
+  playing.add(s); s.onended = () => playing.delete(s);
+  if (awaitFirst) {                                   // time from end of the pilot's speech to the first spoken word
+    awaitFirst = false;
+    const el = $("chips"), c = chip("⚡ first word " + ((performance.now() - lastLoud) / 1000).toFixed(1) + " s", "speed");
+    if (el) el.append(c);
+  }
+}
+/* SMOOTH-INTERRUPT: local barge-in. Stop the assistant the instant the pilot speaks (no server round trip). */
+let muteIn = false, bargeN = 0, muteT = 0;
+const BARGE_RMS = 1600, BARGE_CHUNKS = 3;      // 3 x 50 ms of clearly loud speech; raise BARGE_RMS if speaker echo triggers it
+function bargeCheck(buf) {
+  if (uiState !== "speaking" || playing.size === 0) { bargeN = 0; return; }
+  const a = new Int16Array(buf); let e = 0;
+  for (let i = 0; i < a.length; i++) e += a[i] * a[i];
+  if (Math.sqrt(e / a.length) < BARGE_RMS) { bargeN = 0; return; }
+  if (++bargeN < BARGE_CHUNKS) return;
+  bargeN = 0;
+  flushPlayback(); muteIn = true;
+  clearTimeout(muteT); muteT = setTimeout(() => { muteIn = false; }, 1500);
+  setState("listening"); showTx("", { placeholder: "Listening…" });
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type:"barge" }));
+}
+function flushPlayback() { playing.forEach(s => { try { s.stop(); } catch (e) {} }); playing.clear(); nextT = 0; }
+function sec(t) {
+  const el = $("sec"); el.textContent = t; el.style.display = "block";
+  clearTimeout(sec.t); sec.t = setTimeout(() => { el.style.display = "none"; }, 6000);
+}
+
+/* ------------------------------ speaker gender from pitch ------------------------------
+   Autocorrelation pitch (F0) on the first ~0.3 s of each utterance. Men ≈ 85–155 Hz, women ≈ 165–255 Hz.
+   Result goes to the server, which answers with the matching female/male voice. */
+let curGender = "male", f0s = [], decided = false, lastVoice = 0, uttStart = 0;
+function detectF0(a) {
+  const n = a.length; let e = 0;
+  for (let i = 0; i < n; i++) e += a[i] * a[i];
+  const rms = Math.sqrt(e / n);
+  if (rms < 500) return { rms, f0: 0 };
+  const lo = 50, hi = 228, r = new Float32Array(hi + 2); let best = 0, bl = 0;
+  for (let L = lo; L <= hi; L++) {
+    let s = 0, e1 = 0, e2 = 0;
+    for (let i = 0; i < n - L; i++) { s += a[i] * a[i + L]; e1 += a[i] * a[i]; e2 += a[i + L] * a[i + L]; }
+    const v = s / Math.sqrt(e1 * e2 + 1); r[L] = v; if (v > best) { best = v; bl = L; }
+  }
+  if (best < 0.55) return { rms, f0: 0 };
+  for (let L = lo + 1; L < hi; L++) if (r[L] >= best * 0.9 && r[L] >= r[L - 1] && r[L] >= r[L + 1]) { bl = L; break; }
+  return { rms, f0: 16000 / bl };
+}
+function showVoice(g, hz) {
+  const b = $("vbadge"); b.classList.remove("hidden", "male", "female"); b.classList.add(g);
+  b.textContent = "Reply voice: " + (g === "female" ? "Kore" : "Orus") + (hz ? " · pitch estimate " + Math.round(hz) + " Hz" : "");
+}
+function onChunk(buf) {
+  const { rms, f0 } = detectF0(new Int16Array(buf)), now = performance.now();
+  if (rms > 700) lastLoud = now;
+  if (uiState === "speaking" || uiState === "thinking" || rms < 500) return;   // ignore the assistant's own voice
+  if (now - lastVoice > 700) { uttStart = now - 300; f0s = []; decided = false; }
+  lastVoice = now;
+  if (!f0 || decided) return;
+  f0s.push(f0);
+  if (f0s.length < 6) return;
+  const med = [...f0s].sort((x, y) => x - y)[f0s.length >> 1];
+  if (!(med > 175 || med < 145)) return;                   // ambiguous: wait for more frames
+  decided = true;
+  const g = med >= 160 ? "female" : "male";
+  showVoice(g, med);
+  if (g !== curGender) {
+    curGender = g;
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type:"gender", value:g, ms: Math.round(now - uttStart + 100) }));
+  }
+}
+
+/* ------------------------------ server events ------------------------------ */
+var gemSeen = false;
+function onLive(e) {
+  if (typeof e.data !== "string") { play(e.data); return; }
+  const m = JSON.parse(e.data);
+  if ((m.type === "transcript" && isStopPhrase(m.text)) ||
+      (m.type === "result" && isStopPhrase(m.heard))) {
+    stopAssistantByVoice();
+    return;
+  }
+  if (m.type === "result" && m.heard &&
+      /\b(open|show|go to)\s+(the\s+)?alerts?\b/i.test(m.heard)) {
+    stopLive();
+    window.location.assign("/alert");
+    return;
+  }
+  if (m.type === "ready") {
+    ready = true; srWanted = true; $("mic").classList.remove("wait"); $("mic").classList.add("on");
+    ws.send(JSON.stringify({ type:"lang", value:$("lang").value }));
+    applyReplyVoice();
+    setState("listening"); showTx("", { placeholder: "Listening… start speaking." });
+  }
+  else if (m.type === "transcript") {
+    if (uiState === "thinking" || uiState === "speaking") return;   // late words of the previous question
+    if (m.src === "gemini") gemSeen = true; else if (gemSeen) return;   // GEMSEEN: once Gemini's transcript arrives it wins
+    if (m.text) { setState("hearing"); showTx(m.text, { caret: true }); }
+  }
+  else if (m.type === "thinking") { gemSeen = false; muteIn = false; f0s = []; decided = false; lastVoice = 0; setState("thinking"); $("tx").classList.remove("stale"); }
+  else if (m.type === "result") {
+    gemSeen = false; awaitFirst = true;
+    show(m.heard, m.result, m.ms); translateSubtitle(/^english$/i.test((m.result && m.result.language) || "") ? "" : m.heard);
+    if (m.heard) showTx(m.heard);
+    setState("speaking"); turnDone = false;
+  }
+  else if (m.type === "turn_complete") { turnDone = true; if (uiState === "thinking" || uiState === "hearing") setState("listening"); }
+  else if (m.type === "interrupted") {
+    flushPlayback(); muteIn = false;
+    if (uiState === "speaking" || uiState === "thinking") { setState("listening"); showTx("", { placeholder: "Listening…" }); }
+  }
+  else if (m.type === "voice") { showVoice(m.gender, null); }
+  else if (m.type === "notice") { sec(m.text); }
+  else if (m.type === "voice_auth") { sec("✓ " + m.name + " verified"); }
+  else if (m.type === "alert_sent") { sec("✓ Alert sent · waiting for ground"); addActivity("Alert sent", "Waiting for ground", "ok"); refreshAlerts(); if (window.AeroAlertPopup) AeroAlertPopup.check(); }
+  else if (m.type === "alert_ack") { sec("✓ Ground acknowledged"); addActivity("Ground acknowledged", "Alert acknowledged", "ok"); refreshAlerts(); }
+  else if (m.type === "alert_denied") { sec("✕ Not verified · no alert sent"); }
+  else if (m.type === "error") { sec(m.text); stopLive(true); }
+}
+
+/* ------------------------------ waveform + orb visual ------------------------------ */
+const cv = $("orb"), oc = cv.getContext("2d");
+const PAL = { idle:["#29d9f0","#1d8fff"], connecting:["#fbbf24","#ff9f43"], listening:["#29d9f0","#1d8fff"],
+              hearing:["#3be8ff","#2f7bff"], thinking:["#fbbf24","#ff9f43"], speaking:["#2be37c","#2fd8ee"] };
+let lvl = 0;
+function fit() {
+  const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(r.width * d), h = Math.round(r.height * d);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return { W: r.width, H: r.height, d };
+}
+function frame(t) {
+  requestAnimationFrame(frame);
+  const { W, H, d } = fit();
+  if (!W) return;
+  oc.setTransform(d, 0, 0, d, 0, 0);
+  oc.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2;
+  const an = uiState === "speaking" ? outAn : analyser;
+  let data = null;
+  if (an) { data = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(data); }
+  const pal = PAL[uiState] || PAL.idle;
+
+  const g = oc.createRadialGradient(cx, cy, 40, cx, cy, Math.min(W, 520) * .5);
+  g.addColorStop(0, pal[0] + "40"); g.addColorStop(1, "transparent");
+  oc.fillStyle = g; oc.fillRect(0, 0, W, H);
+
+  const start = 128, step = W < 520 ? 9 : 12, M = Math.max(6, Math.floor((W / 2 - start - 8) / step));
+  const maxH = H * 0.66;
+  let sum = 0;
+  oc.lineCap = "round"; oc.lineWidth = 4.4;
+  for (let side = -1; side <= 1; side += 2) {
+    for (let i = 0; i < M; i++) {
+      const p = i / M;
+      const base = (0.30 + 0.70 * Math.abs(Math.sin(i * 1.55 + 0.6) * Math.cos(i * 0.52))) * (1 - p * 0.82);
+      const v = data ? data[2 + Math.floor(i * 1.3)] / 255 : 0;
+      sum += v;
+      const idle = 0.6 + 0.4 * Math.sin(t / 650 + i * 0.55);
+      const speed = uiState === "thinking" ? 1.9 : 1;
+      const live = 0.6 + 0.4 * Math.sin(t / (650 / speed) + i * 0.55);
+      const h = Math.max(6, maxH * (base * (data ? 0.35 + 0.65 * live : idle) * 0.62 + v * 0.9 * (1 - p * 0.6)));
+      const x = cx + side * (start + i * step);
+      oc.globalAlpha = 1 - p * 0.55;
+      oc.strokeStyle = i % 3 ? pal[0] : pal[1];
+      oc.shadowColor = pal[0]; oc.shadowBlur = 8;
+      oc.beginPath(); oc.moveTo(x, cy - h / 2); oc.lineTo(x, cy + h / 2); oc.stroke();
+    }
+  }
+  oc.globalAlpha = 1; oc.shadowBlur = 0;
+  lvl += (Math.min(1, sum / (2 * M) * 2.6) - lvl) * 0.35;
+  $("mic").style.setProperty("--lvl", lvl.toFixed(3));
+  if (uiState === "speaking" && turnDone && playCtx && playCtx.currentTime >= nextT) {
+    const tt = $("tx").classList.contains("empty") ? "" : $("tx").textContent;
+    setState("listening"); showTx(tt, { stale: true });
+  }
+}
+requestAnimationFrame(frame);
+
+/* ------------------------------ instant transcript (browser recognizer) ------------------------------ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, srWanted = false, srText = "";
+function srStart() {
+  if (!SR || !srWanted || rec) return;
+  srText = "";
+  rec = new SR(); rec.lang = $("lang").value; rec.continuous = true; rec.interimResults = true;
+  const mine = rec;
+  rec.onresult = ev => {
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      for (let j = 0; j < ev.results[i].length; j++) {
+        if (isStopPhrase(ev.results[i][j].transcript)) {
+          stopAssistantByVoice();
+          return;
+        }
+      }
+    }
+    const latestStopResult = ev.results[ev.results.length - 1];
+    if (latestStopResult && latestStopResult.isFinal &&
+        /\b(?:okay|ok)\s+aero\s*assist\b/i.test(latestStopResult[0].transcript)) {
+      stopLive();
+      sec("Assistant stopped. Enable wake listening when ready.");
+      return;
+    }
+    const latest = ev.results[ev.results.length - 1];
+    if (latest && latest.isFinal &&
+        /\b(open|show|go to)\s+(the\s+)?alerts?\b/i.test(latest[0].transcript)) {
+      stopLive();
+      window.location.assign("/alert");
+      return;
+    }
+    let t = ""; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + " ";
+    srText = t.trim();
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type:"interim", text:srText }));
+  };
+  rec.onerror = () => {};
+  rec.onend = () => { if (rec === mine) { rec = null; if (srWanted && (uiState === "listening" || uiState === "hearing")) srStart(); } };
+  try { rec.start(); } catch (e) { rec = null; }
+}
+function srStop() { if (rec) { const r = rec; rec = null; r.onend = null; try { r.abort(); } catch (e) {} } }
+if (!SR) $("lang").closest(".sel").classList.add("hidden");
+$("lang").addEventListener("change", () => {
+  srStop(); srStart();
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type:"lang", value:$("lang").value }));
+});
+
+/* ------------------------------ start / stop ------------------------------ */
+let liveTok = 0;
+async function startLive() {
+  const tok = ++liveTok;
+  $("mic").classList.add("wait", "on"); setState("connecting");       // instant feedback on the tap
+  liveStarting = true;
+  if (wakeEnabled) { cancelWake(); await new Promise(r => setTimeout(r, 120)); }   // let the wake recogniser release the mic
+  sessionAnswers = 0;
+  try {
+    curGender = "male"; f0s = []; decided = false;
+    // open the server connection and the microphone at the same time
+    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host +
+      "/ws/live?aircraft=" + encodeURIComponent($("aircraft").value));
+    ws.binaryType = "arraybuffer";
+    ws.onmessage = onLive;
+    ws.onclose = () => stopLive(true);
+    const opened = new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error("connection failed"));
+                                               setTimeout(() => rej(new Error("timeout")), 8000); });
+    opened.catch(() => {});
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:
+      { channelCount:1, echoCancellation:true, noiseSuppression:true, autoGainControl:true, voiceIsolation:true } });
+    if (tok !== liveTok) { stream.getTracks().forEach(t => t.stop()); return; }      // tapped stop meanwhile
+    micStream = stream;
+    micCtx = new AudioContext({ sampleRate: 16000, latencyHint: "interactive" });
+    playCtx = new AudioContext({ sampleRate: 24000, latencyHint: "interactive" }); micCtx.resume().catch(() => {}); playCtx.resume().catch(() => {});
+    outAn = playCtx.createAnalyser(); outAn.fftSize = 128; outAn.smoothingTimeConstant = 0.6; outAn.connect(playCtx.destination);
+    await micCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+    await opened;
+    if (tok !== liveTok) return;
+    micNode = new AudioWorkletNode(micCtx, "pcm-capture");
+    micNode.port.onmessage = ev => { bargeCheck(ev.data); if ($("replyVoice").value === "auto") onChunk(ev.data); else noteAudio(ev.data); if (ready && ws && ws.readyState === 1) gateSend(ev.data); };
+    const src = micCtx.createMediaStreamSource(micStream);
+    analyser = micCtx.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = 0.7;
+    src.connect(micNode); src.connect(analyser);       // neither is routed to the speakers
+    addActivity("Listening session started", "Voice session connected", "mic");
+    liveStarting = false;
+  } catch (err) {
+    if (tok !== liveTok) return;
+    liveStarting = false;
+    sec("Voice unavailable: " + err.message);
+    stopLive(true);
+    showTx("", { placeholder: "Voice unavailable (" + err.message + "). Type your concern instead." });
+  }
+}
+/* NOISE-GATE: adaptive noise floor; only speech-level audio (plus a short tail) goes to Gemini */
+let nFloor = 250, gateOpenUntil = 0, gatePrev = null;
+function gateSend(buf) {
+  const s = new Int16Array(buf);
+  let e = 0; for (let i = 0; i < s.length; i++) e += s[i] * s[i];
+  const rms = Math.sqrt(e / Math.max(1, s.length));
+  const now = performance.now();
+  const thr = Math.min(Math.max(380, nFloor * 2.3), 4500);
+  const wasClosed = now >= gateOpenUntil;
+  if (rms > thr) {
+    if (wasClosed && gatePrev) ws.send(gatePrev);               // keep the first syllable
+    gateOpenUntil = now + 600;
+  } else if (wasClosed) {
+    nFloor += (rms - nFloor) * 0.05;                            // learn the noise level while nobody speaks
+  }
+  gatePrev = buf;
+  ws.send(now < gateOpenUntil ? buf : new ArrayBuffer(buf.byteLength));   // silence keeps the timing intact
+}
+function stopLive(keepText) {
+  liveStarting = false; liveTok++;
+  const wasLive = ready || !!ws || !!micStream;
+  ready = false; turnDone = false; srWanted = false; srStop(); stopListenStop();
+  if (ws) { ws.onclose = null; try { ws.send(JSON.stringify({ type:"mic_off" })); } catch (e) {} ws.close(); ws = null; }
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  flushPlayback();
+  [micCtx, playCtx].forEach(c => { if (c) c.close().catch(() => {}); });
+  micCtx = playCtx = micNode = analyser = outAn = null;
+  $("mic").classList.remove("on", "wait");
+  setState("idle");
+  if (wasLive) addActivity("Listening session ended", sessionAnswers ? "Concern reviewed" : "No concern identified", "ok");
+  if (keepText !== true) showTx("", { placeholder: TX_PLACEHOLDER });
+}
+let wakeBeforeManual = false;
+$("mic").onclick = () => {                                   // manual: tap = start, tap again = stop
+  if (ws || micStream) {
+    stopLive();
+    if (wakeBeforeManual) {                                  // wake listening goes back on if it was on before
+      wakeBeforeManual = false;
+      setTimeout(() => { if (!wakeEnabled && !ws && !micStream) $("wakeButton").click(); }, 500);
+    }
+    return;
+  }
+  wakeBeforeManual = wakeEnabled;
+  if (wakeEnabled) cancelWake();                             // only one recogniser may use the mic at a time
+  startLive();
+};
+$("aircraft").addEventListener("change", () => {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type:"aircraft", value:$("aircraft").value }));
+});
+
+function noteAudio(buf) {
+  const samples = new Int16Array(buf);
+  if (!samples.length) return;
+
+  let energy = 0;
+  for (const sample of samples) energy += sample * sample;
+
+  if (Math.sqrt(energy / samples.length) > 700) {
+    lastLoud = performance.now();
+  }
+}
+
+/* ------------------------------ wake word ("Hey AeroAssist") ------------------------------ */
+/* WAKE-AUTO: wake listening is always on; it restarts by itself and tolerates mis-heard variants */
+let wakeRecognizer = null;
+let wakeEnabled = false;
+let wakeDetected = false;
+let wakeWanted = true;
+let liveStarting = false;
+const WAKE_RE = /\b(aero|era|arrow|aira|airo|aeru|eros?)\s*-?\s*(assist\w*|asist\w*|assis|sist|assess)\b/i;
+const OKAY_RE = /\b(ok|okay|o\.k\.|okey)\b/i;
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function wakeMatch(heard) {
+  if (OKAY_RE.test(heard)) return false;
+  /* aero-easy-wake */
+  if (/\bwake[\s-]*up\b/i.test(heard)) return true;
+  if (WAKE_RE.test(heard)) return true;
+  const s = heard.toLowerCase().replace(/[^a-z]/g, "");
+  for (let n = 8; n <= 12; n++) for (let i = 0; i + n <= s.length; i++)
+    if (lev(s.substr(i, n), "aeroassist") <= 2) return true;      // noisy / accented mis-hearings
+  return false;
+}
+
+function setWake(label, on) {
+  $("wakeLabel").textContent = label;
+  $("wakeButton").classList.toggle("on", !!on);
+  if (uiState === "idle") $("stText").textContent = idleText();
+}
+function cancelWake() {                       // stop the wake recogniser silently
+  const l = wakeRecognizer;
+  wakeRecognizer = null; wakeEnabled = false; wakeDetected = false;
+  if (l) { l.onend = null; l.onerror = null; try { l.abort(); } catch (e) {} }
+  setWake("Enable wake word", false);
+}
+
+function armWake() {
+  if (wakeEnabled || ws || micStream || liveStarting || !SR) return;
+  const listener = new SR();
+  listener.lang = "en-IN";
+  listener.continuous = true;
+  listener.interimResults = true;
+  listener.maxAlternatives = 5;
+  wakeRecognizer = listener;
+  wakeEnabled = true;
+  wakeDetected = false;
+  setWake("Stop Wake Listening", true);
+
+  listener.onresult = event => {
+    if (!wakeEnabled || wakeDetected) return;
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (let k = 0; k < event.results[i].length; k++) {
+        const heard = event.results[i][k].transcript;
+        if (wakeMatch(heard)) {
+          wakeDetected = true;
+          setWake("Starting assistant...", true);
+          const usedWakeWord = /\bwake[\s-]*up\b/i.test(heard) ? "Wake up" : "Hey AeroAssist";
+          addActivity("Wake word detected", "“" + usedWakeWord + "”", "mic");
+          try { listener.stop(); } catch (e) {}
+          return;
+        }
+      }
+    }
+  };
+  listener.onerror = () => {};                // onend follows; the watchdog below re-arms
+  listener.onend = () => {
+    if (wakeRecognizer !== listener) return;
+    const startAssistant = wakeEnabled && wakeDetected;
+    wakeRecognizer = null;
+    wakeEnabled = false;
+    wakeDetected = false;
+    setWake("Enable wake word", false);
+    if (startAssistant) startLive();
+  };
+  try { listener.start(); }
+  catch (e) { wakeRecognizer = null; wakeEnabled = false; setWake("Enable wake word", false); }
+}
+
+$("wakeButton").addEventListener("click", armWake);          // kept for older code paths
+setInterval(() => { if (wakeWanted && !wakeEnabled && !ws && !micStream && !liveStarting) armWake(); }, 1500);   // watchdog
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (wakeWanted) armWake(); }));
+
+
+/* ------------------------------ English subtitle ------------------------------ */
+let subtitleRequest = 0;
+
+async function translateSubtitle(text) {
+  const box = $("englishSubtitle");
+  const requestId = ++subtitleRequest;
+
+  if (!text || text.includes("•••")) {
+    box.textContent = "";
+    return;
+  }
+
+  box.textContent = "English translation: loading...";
+
+  try {
+    const response = await fetch("/api/subtitle", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text})
+    });
+
+    const data = await response.json();
+
+    if (requestId !== subtitleRequest) return;
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Translation failed");
+    }
+
+    box.textContent = "English: " + data.english;
+  } catch (error) {
+    if (requestId === subtitleRequest) {
+      box.textContent = "English translation unavailable: " + error.message;
+    }
+  }
+}
+
+function applyReplyVoice() {
+  const selected = $("replyVoice").value;
+
+  if (selected === "auto") {
+    f0s = [];
+    decided = false;
+    lastVoice = 0;
+    sec("Automatic pitch-based voice selection enabled.");
+    return;
+  }
+
+  curGender = selected;
+  showVoice(selected, null);
+
+  if (ws && ws.readyState === 1) {
+    ws.send(JSON.stringify({
+      type: "gender",
+      value: selected,
+      ms: 0
+    }));
+  }
+}
+
+$("replyVoice").addEventListener("change", applyReplyVoice);
+
+const STOP_RE = [
+  /* aero-sleep */ /\b(?:go\s+to\s+)?sleep\b/i,
+  /\b(?:ok|okay|okey|okie|o\.k\.)[\s,.\-]*(?:aero|era|arrow|aira|airo|aeru|eros?)\s*-?\s*(?:assist\w*|asist\w*|assis|sist|assess)/i,
+  /\b(?:stop|cancel)[\s,.\-]+(?:aero|era|arrow|aira|airo)\s*-?\s*(?:assist\w*|asist\w*|assis|sist)/i,
+  /\b(?:aero|era|arrow|aira|airo)\s*-?\s*(?:assist\w*|asist\w*|assis|sist)[\s,.\-]+(?:stop|cancel)\b/i
+];
+function isStopPhrase(text) {
+  return typeof text === "string" && STOP_RE.some(re => re.test(text));
+}
+
+/* STOP-WHILE-SPEAKING: a second, stop-only recogniser runs while the assistant is thinking or speaking
+   (the normal one is off then). It hears nothing but the stop phrase and sends nothing to the server. */
+var stopRec = null;
+function stopListenStart() {
+  if (!SR || stopRec) return;
+  const r = new SR(); stopRec = r;
+  r.lang = $("lang").value; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+  r.onresult = ev => {
+    for (let i = ev.resultIndex; i < ev.results.length; i++)
+      for (let j = 0; j < ev.results[i].length; j++)
+        if (isStopPhrase(ev.results[i][j].transcript)) { stopListenStop(); stopAssistantByVoice(); return; }
+  };
+  r.onerror = () => {};
+  r.onend = () => { if (stopRec === r) { stopRec = null; if (uiState === "thinking" || uiState === "speaking") stopListenStart(); } };
+  try { r.start(); } catch (e) { stopRec = null; }
+}
+function stopListenStop() {
+  if (stopRec) { const r = stopRec; stopRec = null; r.onend = null; try { r.abort(); } catch (e) {} }
+}
+
+function stopAssistantByVoice() {
+  stopLive();
+  sec("Assistant stopped. Use the wake control to listen again.");
+}
+
+/* ------------------------------ dashboard chrome ------------------------------ */
+// Flight context card follows the selectors
+function updateContext() {
+  $("ctxAirline").textContent = $("airline").value;
+  $("ctxAircraft").textContent = $("aircraft").value;
+}
+$("airline").addEventListener("change", updateContext);
+$("aircraft").addEventListener("change", updateContext);
+updateContext();
+
+// System online pill (checks the backend only)
+async function checkBackend() {
+  const pill = $("sysOnline");
+  try {
+    const r = await fetch("/health", { cache:"no-store" });
+    const j = await r.json();
+    if (!r.ok || j.status !== "ok") throw new Error("not ready");
+    pill.classList.remove("off"); $("sysText").textContent = "SYSTEM ONLINE";
+  } catch (e) {
+    pill.classList.add("off"); $("sysText").textContent = "SYSTEM OFFLINE";
+  }
+}
+checkBackend(); setInterval(checkBackend, 30000);
+
+// Alerts badge + Safety Status from the real alert list (SENT = still waiting for ground)
+async function refreshAlerts() {
+  try {
+    const r = await fetch("/api/ground/alerts", { cache:"no-store" });
+    const list = await r.json();
+    const active = (Array.isArray(list) ? list : []).filter(a => a.status === "SENT").length;
+    const badge = $("alertBadge");
+    badge.textContent = active; badge.classList.toggle("hidden", !active);
+    const bad = active > 0;
+    $("sState").textContent = bad ? "Alert" : "Normal";
+    $("sState").classList.toggle("bad", bad);
+    $("sIcon").classList.toggle("bad", bad);
+    $("sIcon").innerHTML = '<svg class="ico"><use href="#' + (bad ? "i-bell" : "i-check") + '"/></svg>';
+    $("sText").textContent = bad ? active + " active alert" + (active > 1 ? "s" : "") + " awaiting ground acknowledgement." : "No active safety alerts.";
+  } catch (e) { /* keep the last known status */ }
+}
+refreshAlerts(); setInterval(refreshAlerts, 15000);
+
+// Title-bar + sidebar helpers
+$("infoBtn").onclick = () => sec("AEROASSIST · Flight Safety Intelligence");
+$("fsBtn").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+document.querySelectorAll("[data-soon]").forEach(b => b.onclick = () => sec(b.dataset.soon + " is not available yet."));
+$("newReport").onclick = () => {
+  if (ws || micStream) stopLive();
+  $("out").classList.add("hidden"); $("q").value = ""; $("englishSubtitle").textContent = "";
+  showTx("", { placeholder: TX_PLACEHOLDER });
+  $("typedBox").classList.remove("hidden"); $("q").focus();
+  window.scrollTo({ top:0, behavior:"smooth" });
+  sec("New report started — describe the concern by voice or type it.");
+};
+
+// first activity entry + auto-start wake listening (as before)
+addActivity("System initialized", "Voice monitoring ready", "ok");
+window.addEventListener("load", () => {
+  const button = document.getElementById("wakeButton");
+  if (button) button.click();
+});
+</script>
+<script src="/static/alert-popup.js"></script>
+<script src="/static/choices.js?v=2"></script>
+<script src="/static/checklist.js?v=2"></script>
+<script src="/static/flight.js?v=3"></script>
+<script src="/static/cockpit.js"></script>
+</body>
+</html>

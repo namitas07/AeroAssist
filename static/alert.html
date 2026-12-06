@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEROASSIST - Voice alert</title>
+<style>
+  :root { --bg:#0a0710; --line:rgba(255,255,255,.13); --txt:#f3eefc; --mut:#a79bbd; --bad:#ff3b5c; --ok:#2dd4a7; --amber:#fbbf24; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; color:var(--txt); background:var(--bg); display:flex; flex-direction:column;
+         font:16px/1.5 Inter, system-ui, "Segoe UI", sans-serif; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; background:radial-gradient(700px 520px at 50% 25%, rgba(255,59,92,.28), transparent 65%),
+                 radial-gradient(600px 400px at 50% 110%, rgba(167,139,250,.2), transparent 60%); }
+  body.ok::before { background:radial-gradient(700px 520px at 50% 25%, rgba(45,212,167,.28), transparent 65%); }
+  .wrap { width:100%; max-width:560px; margin:0 auto; padding:16px; flex:1; display:flex; flex-direction:column; }
+  h1 { margin:0; font-size:15px; letter-spacing:4px; color:var(--bad); }
+  .sub, a { color:var(--mut); font-size:13px; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .stage { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; padding:10px 0; }
+  .big { position:relative; width:min(260px, 62vw); aspect-ratio:1; border-radius:50%; border:0; cursor:pointer; color:#fff;
+         background:linear-gradient(135deg,#ff3b5c,#ff7a93); box-shadow:0 0 70px rgba(255,59,92,.55), inset 0 2px 0 rgba(255,255,255,.35);
+         display:grid; place-items:center; transition:transform .1s; transform:scale(calc(1 + var(--lvl,0) * .12)); }
+  .big svg { width:40%; fill:currentColor; }
+  .big::before, .big::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:2px solid rgba(255,59,92,.5); animation:ping 2.2s infinite; }
+  .big::after { animation-delay:1.1s; }
+  .off .big { background:linear-gradient(135deg,#46405a,#6a6382); box-shadow:none; } .off .big::before, .off .big::after { display:none; }
+  .sent .big { background:linear-gradient(135deg,#2dd4a7,#38bdf8); box-shadow:0 0 70px rgba(45,212,167,.5); } .sent .big::before, .sent .big::after { border-color:rgba(45,212,167,.5); }
+  @keyframes ping { from { transform:scale(.9); opacity:.9; } to { transform:scale(1.35); opacity:0; } }
+  #status { font-size:clamp(22px, 5.5vw, 30px); font-weight:800; }
+  #heard { min-height:28px; color:var(--mut); font-size:17px; max-width:480px; word-break:break-word; }
+  #heard .mask { color:#ffb3c6; background:rgba(255,59,92,.18); border-radius:6px; padding:0 6px; }
+  .steps { display:flex; gap:8px; width:100%; }
+  .st { flex:1; padding:10px 8px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-size:12.5px; font-weight:700; letter-spacing:1px; color:var(--mut); }
+  .st b { display:block; font-size:15px; letter-spacing:0; color:var(--txt); margin-top:2px; }
+  .st.done { border-color:rgba(45,212,167,.6); background:rgba(45,212,167,.12); color:#9ff3d9; }
+  .st.bad { border-color:rgba(255,59,92,.7); background:rgba(255,59,92,.14); color:#ffb3c0; }
+  details { margin-top:8px; }
+  summary { cursor:pointer; color:var(--mut); font-size:13px; }
+  input, button.sm { font:inherit; color:var(--txt); background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%; margin-top:8px; }
+  button.sm { cursor:pointer; } button.go { background:var(--amber); color:#1a1405; border-color:var(--amber); font-weight:700; }
+  .err { color:var(--bad); font-size:14px; margin-top:6px; }
+  .hidden { display:none; }
+</style>
+
+<style>
+html { color-scheme: light; }
+
+:root {
+  --bg: #fff5f4;
+  --line: #ebc8c8;
+  --txt: #472b35;
+  --mut: #765563;
+  --bad: #c52e50;
+  --ok: #087d68;
+}
+
+body { background: var(--bg); color: var(--txt); }
+
+body::before {
+  background:
+    radial-gradient(700px 480px at 50% 20%, #ffd8d7, transparent 70%),
+    radial-gradient(600px 400px at 50% 100%, #e8e1ff, transparent 70%);
+}
+
+body.ok::before {
+  background: radial-gradient(700px 480px at 50% 20%, #cff4e8, transparent 70%);
+}
+
+.st {
+  background: rgba(255,255,255,.85);
+  border-color: #e8cfd3;
+}
+
+input, button.sm {
+  background: rgba(255,255,255,.9);
+  color: var(--txt);
+}
+
+button.go { background: #ffe4a3; color: #472b20; }
+</style>
+
+
+<style id="alert-dashboard-theme">
+html { color-scheme: dark; }
+
+:root {
+  --bg: #061421;
+  --line: #26475b;
+  --txt: #edf6ff;
+  --mut: #a4bbcd;
+  --bad: #ff7189;
+  --ok: #36dea2;
+  --amber: #f5cc7e;
+}
+
+body {
+  background: #061421;
+  color: var(--txt);
+}
+
+body::before {
+  background:
+    radial-gradient(700px 500px at 85% 0%, #143750, transparent 70%),
+    radial-gradient(650px 500px at 0% 100%, #10334a, transparent 70%);
+}
+
+body.ok::before {
+  background:
+    radial-gradient(700px 500px at 50% 20%, #104b4b, transparent 70%),
+    #061421;
+}
+
+.wrap {
+  max-width: 760px;
+  padding: 24px;
+}
+
+.top {
+  padding: 18px;
+  background: #0c2232;
+  border: 1px solid #26475b;
+  border-radius: 16px;
+}
+
+h1 { color: #ff879c; }
+
+.stage {
+  margin-top: 16px;
+  padding: 36px 22px;
+  background: #0c2232;
+  border: 1px solid #26475b;
+  border-radius: 16px;
+}
+
+.big {
+  background: radial-gradient(circle at 35% 25%, #1781a4, #06416c);
+  border: 3px solid #3ddcf0;
+  box-shadow: 0 0 0 12px rgba(30,180,220,.12),
+              0 0 48px rgba(40,189,235,.35);
+}
+
+.big::before, .big::after {
+  border-color: rgba(61,220,240,.5);
+}
+
+.off .big {
+  background: #304858;
+  border-color: #698697;
+  box-shadow: none;
+}
+
+.sent .big {
+  background: radial-gradient(circle at 35% 25%, #2cae91, #075e5a);
+  border-color: #36dea2;
+}
+
+.st {
+  background: #102b3e;
+  border-color: #315168;
+}
+
+.st.done {
+  background: #103f3b;
+  border-color: #36a787;
+}
+
+details {
+  margin-top: 16px;
+  padding: 16px;
+  background: #0c2232;
+  border: 1px solid #26475b;
+  border-radius: 16px;
+}
+
+input, button.sm {
+  background: #102b3e;
+  color: #edf6ff;
+  border-color: #315168;
+}
+
+button.go {
+  background: #19aabe;
+  color: #041b25;
+  border-color: #3ddcf0;
+}
+
+a { color: #6edcf0; }
+
+button:focus-visible, a:focus-visible,
+input:focus-visible, summary:focus-visible {
+  outline: 3px solid #5de1f1;
+  outline-offset: 3px;
+}
+</style>
+
+<style id="alert-big-text">
+.wrap { max-width:900px; }
+h1 { font-size:20px; letter-spacing:4px; }
+.sub, a { font-size:17px; }
+.top { padding:22px; }
+#status { font-size:clamp(28px, 6vw, 40px); }
+#heard { font-size:24px; min-height:36px; max-width:640px; }
+.steps { gap:12px; }
+.st { padding:14px 12px; font-size:15px; }
+.st b { font-size:21px; margin-top:4px; }
+summary { font-size:18px; }
+input, button.sm { font-size:20px; padding:15px 16px; }
+.err { font-size:18px; }
+</style>
+<style id="alert-bigger-text">
+
+body { font-size:20px; }
+.wrap { max-width:1000px; padding:28px; }
+h1 { font-size:24px; letter-spacing:5px; }
+.sub, a { font-size:20px; }
+.top { padding:26px; }
+#status { font-size:clamp(34px, 6.5vw, 50px); }
+#heard { font-size:28px; min-height:42px; max-width:760px; }
+.big { width:min(320px, 70vw); }
+.steps { gap:14px; }
+.st { padding:18px 14px; font-size:17px; }
+.st b { font-size:25px; margin-top:6px; }
+summary { font-size:21px; }
+input, button.sm { font-size:24px; padding:18px 20px; }
+.err { font-size:21px; }
+
+</style>
+</head>
+<body class="">
+<div class="wrap off" id="wrap">
+  <div class="top">
+    <div><h1>VOICE ALERT · PILOT-INITIATED</h1><div class="sub">The AI never starts alerts. Nothing is spoken back.</div></div>
+    <a href="/">Assistant</a>
+  </div>
+
+  <div class="stage">
+    <button class="big" id="big" aria-label="Arm voice alert">
+      <svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.91V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.59A6 6 0 0 0 18 11.5z"/></svg>
+    </button>
+    <div id="status">Tap anywhere or press SPACE to arm</div>
+    <div id="live" role="status" aria-live="polite" style="font-weight:800;font-size:22px">○ NOT LISTENING</div>
+    <div id="heard"></div>
+    <div class="steps">
+      <div class="st" id="s1">1 · IDENTITY<b>say crew passphrase</b></div>
+      <div class="st" id="s2">2 · ALERT<b>say alert code word</b></div>
+      <div class="st" id="s3">3 · GROUND<b>waiting</b></div>
+    </div>
+  </div>
+
+  <details>
+    <summary>Voice not working? Backup: PIN</summary>
+    <div id="fb1">
+      <input id="crew" placeholder="Crew ID" autocomplete="off">
+      <input id="pin" type="password" placeholder="PIN" autocomplete="off">
+      <button class="sm go" id="login">Verify identity</button>
+    </div>
+    <div id="fb2" class="hidden"></div>
+    <div class="err" id="err"></div>
+  </details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let ws = null, rec = null, armed = false, micStream = null, actx = null, an = null, token = null, pollT = null;
+
+let wsTry = 0, recOn = false, wsOn = false;
+function setLive() {                                   // always-visible state of the voice path
+  const e = $("live");
+  if (!armed) { e.textContent = "○ NOT LISTENING"; e.style.color = "#b45309"; }
+  else if (!wsOn) { e.textContent = "◌ RECONNECTING…"; e.style.color = "#b45309"; }
+  else if (!recOn) { e.textContent = "◌ MIC STARTING…"; e.style.color = "#b45309"; }
+  else { e.textContent = "● LISTENING"; e.style.color = "#087d68"; }
+}
+function connectWs() {
+  const mine = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/alert");
+  ws = mine;
+  mine.onopen = () => {
+    const was = wsTry > 0; wsTry = 0; wsOn = true; setLive();
+    if (was) { stepSet("s1", "", "say crew passphrase"); stepSet("s2", "", "say alert code word");
+               status("Reconnected. Say your crew passphrase again.", ""); }
+  };
+  mine.onmessage = onMsg;
+  mine.onclose = () => {
+    if (ws !== mine) return;
+    wsOn = false; setLive();
+    if (!armed) return;
+    status("Connection lost. Reconnecting…", "");
+    setTimeout(() => { if (armed && ws === mine) connectWs(); }, Math.min(8000, 500 * Math.pow(2, wsTry++)));
+  };
+}
+function status(t, cls) { $("status").textContent = t; if (cls !== undefined) document.body.className = cls; }
+function stepSet(id, cls, label) { const e = $(id); e.className = "st " + cls; if (label) e.querySelector("b").textContent = label; }
+function showHeard(t) {
+  const h = $("heard"); h.replaceChildren();
+  t.split("•••").forEach((p, i) => { if (i) { const m = document.createElement("span"); m.className = "mask"; m.textContent = "•••"; h.append(m); } h.append(document.createTextNode(p)); });
+}
+
+function onMsg(e) {
+  const m = JSON.parse(e.data);
+  if (m.type === "heard") showHeard(m.text);
+  else if (m.type === "voice_auth") { stepSet("s1", "done", "✓ " + m.name); status("Identity verified. Say the alert code word.", ""); }
+  else if (m.type === "alert_sent") {
+    stepSet("s2", "done", "✓ sent"); stepSet("s3", "", "waiting for ground…"); status("ALERT SENT", "ok");
+    $("wrap").className = "wrap sent"; if (window.AeroAlertPopup) AeroAlertPopup.check();
+  }
+  else if (m.type === "alert_ack") { stepSet("s3", "done", "✓ " + m.by); status("GROUND ACKNOWLEDGED", "ok"); }
+  else if (m.type === "alert_denied") { stepSet("s1", "bad", "not verified"); status("NOT VERIFIED · no alert sent. Say crew passphrase.", ""); }
+}
+
+function startRec() {
+  if (!SR) { status("Voice needs Chrome or Edge. Use the PIN backup below.", ""); return; }
+  rec = new SR(); rec.lang = "en-IN"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
+  const mine = rec;
+  rec.onresult = ev => {
+    const r = ev.results[ev.results.length - 1];                 // newest segment only: old words are never re-sent
+    for (let a = 0; a < r.length; a++)                           // all alternatives: accents confuse the best guess
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ text: r[a].transcript, final: r.isFinal, alt: a }));
+  };
+  rec.onstart = () => { recOn = true; setLive(); };
+  rec.onerror = ev => { if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) status("Microphone blocked. Allow it, or use the PIN backup below.", ""); };
+  rec.onend = () => { recOn = false; setLive(); if (rec === mine) { rec = null; if (armed) setTimeout(startRec, 150); } };   // keep listening forever
+  try { rec.start(); } catch (e) { rec = null; }
+}
+
+async function arm() {
+  if (armed) return;
+  armed = true; $("wrap").className = "wrap"; status("Listening…", "");
+  connectWs();
+  startRec();
+  try {                                                          // level meter only
+    micStream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    actx = new AudioContext(); an = actx.createAnalyser(); an.fftSize = 64;
+    actx.createMediaStreamSource(micStream).connect(an);
+    const buf = new Uint8Array(an.frequencyBinCount);
+    (function tick() { if (!an) return; an.getByteFrequencyData(buf);
+      $("big").style.setProperty("--lvl", (buf.reduce((a, b) => a + b, 0) / buf.length / 160).toFixed(2)); requestAnimationFrame(tick); })();
+  } catch (e) {}
+}
+document.addEventListener("pointerdown", e => { if (!e.target.closest("details, a")) arm(); });
+document.addEventListener("keydown", e => { if (e.code === "Space" && !e.target.closest("input")) { e.preventDefault(); arm(); } });
+window.addEventListener("load", () => arm());                    // try to arm at once; a tap arms it if the browser blocks
+
+/* ---------- backup path (PIN) ---------- */
+async function post(url, body) {
+  const r = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || "Request failed");
+  return j;
+}
+$("login").onclick = async () => {
+  $("err").textContent = "";
+  try {
+    const j = await post("/api/alert/login", { crew_id:$("crew").value, pin:$("pin").value });
+    token = j.token; $("pin").value = ""; $("fb1").classList.add("hidden");
+    const box = $("fb2"); box.classList.remove("hidden"); box.replaceChildren();
+    Object.entries(j.alert_types).forEach(([k, label]) => {
+      const b = document.createElement("button"); b.className = "sm go"; b.textContent = "SEND · " + label;
+      b.onclick = async () => {
+        try {
+          const a = await post("/api/alert/send", { token, alert_type:k });
+          status("ALERT SENT", "ok"); if (window.AeroAlertPopup) AeroAlertPopup.check(); stepSet("s1", "done", "✓ " + j.name); stepSet("s2", "done", "✓ sent");
+          pollT = setInterval(async () => {
+            const r = await (await fetch("/api/alert/" + a.id)).json();
+            if (r.status === "ACKNOWLEDGED") { clearInterval(pollT); stepSet("s3", "done", "✓ " + r.acknowledged_by); status("GROUND ACKNOWLEDGED", "ok"); }
+          }, 2000);
+        } catch (e) { $("err").textContent = e.message; }
+      };
+      box.append(b);
+    });
+  } catch (e) { $("err").textContent = e.message; }
+};
+</script>
+<script src="/static/alert-popup.js"></script>
+<script src="/static/flight.js?v=3"></script>
+<script src="/static/cockpit.js"></script>
+</body>
+</html>

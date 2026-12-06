@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEROASSIST - Ground desk</title>
+<style>
+  html { color-scheme: dark; }
+  :root { --bg:#061421; --card:#0c2232; --card2:#102b3e; --line:#26475b; --line2:#315168; --txt:#edf6ff; --mut:#a4bbcd;
+          --bad:#ff7189; --ok:#36dea2; --cyan:#3ddcf0; --amber:#f5cc7e; --red:#ff3b5c; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--txt);
+         font:20px/1.5 Inter, system-ui, "Segoe UI", sans-serif; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(700px 500px at 85% 0%, #143750, transparent 70%), radial-gradient(650px 500px at 0% 100%, #10334a, transparent 70%); }
+  .wrap { max-width:960px; margin:0 auto; padding:24px; }
+
+  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;
+         padding:22px; background:var(--card); border:1px solid var(--line); border-radius:18px; }
+  h1 { margin:0; font-size:26px; letter-spacing:4px; color:var(--amber); }
+  .sub { color:var(--mut); font-size:18px; margin-top:4px; }
+  .desks { display:flex; gap:10px; flex-wrap:wrap; }
+  .desks a { color:var(--mut); text-decoration:none; font-size:17px; font-weight:700; padding:10px 16px; border-radius:12px;
+             border:1px solid var(--line2); background:var(--card2); }
+  .desks a.on { color:#041b25; background:var(--cyan); border-color:var(--cyan); }
+
+  .bar { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-top:16px; padding:16px 22px;
+         background:var(--card); border:1px solid var(--line); border-radius:18px; }
+  .bar .state { flex:1; min-width:240px; font-size:19px; color:var(--mut); }
+  .bar .state b { color:var(--txt); }
+  .bar.warn { border-color:var(--amber); background:#2b2410; }
+  .bar.warn .state { color:#ffe2a0; }
+  button { font:inherit; font-size:20px; font-weight:700; cursor:pointer; border-radius:14px; padding:14px 22px; border:1px solid var(--line2);
+           background:var(--card2); color:var(--txt); }
+  button.go { background:var(--cyan); border-color:var(--cyan); color:#041b25; }
+  button:focus-visible, a:focus-visible { outline:3px solid #5de1f1; outline-offset:3px; }
+
+  .stats { display:flex; gap:12px; margin-top:16px; flex-wrap:wrap; }
+  .stat { flex:1; min-width:150px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 18px; color:var(--mut); font-size:17px; }
+  .stat b { display:block; font-size:36px; line-height:1.1; color:var(--txt); }
+  .stat.red b { color:var(--bad); }
+
+  .card { background:var(--card); border:2px solid var(--line); border-radius:18px; padding:22px 24px; margin-top:16px;
+          display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; }
+  .card.sent { border-color:var(--amber); }
+  .card.esc { border-color:var(--red); background:#3a0f1b; animation:flash 1.1s infinite; }
+  .card.ack { opacity:.88; border-color:#1f5a4b; }
+  .card.waiting { opacity:.6; }
+  @keyframes flash { 50% { background:#5a1427; box-shadow:0 0 0 6px rgba(255,59,92,.28); } }
+  .tag { font-size:17px; font-weight:800; letter-spacing:2px; }
+  .sent .tag { color:var(--amber); } .esc .tag { color:#ff8da1; } .ack .tag { color:var(--ok); }
+  .main { font-size:24px; font-weight:800; margin:4px 0; word-break:break-word; }
+  .fl { font-size:22px; font-weight:700; margin-top:2px; word-break:break-word; }
+  .meta { color:var(--mut); font-size:18px; margin-top:4px; }
+  .timer { font-size:20px; font-weight:800; margin-top:6px; }
+  .sent .timer { color:var(--amber); } .esc .timer { color:#ff8da1; }
+  .acts { display:flex; flex-direction:column; gap:10px; min-width:200px; }
+  .acts a { text-align:center; text-decoration:none; font-weight:700; font-size:18px; color:var(--cyan); padding:10px; border:1px solid var(--line2); border-radius:12px; }
+  .acts button.ackbtn { font-size:24px; padding:18px 26px; background:var(--amber); border-color:var(--amber); color:#1a1405; }
+  .esc .acts button.ackbtn { background:var(--red); border-color:var(--red); color:#fff; }
+  .empty { color:var(--mut); font-size:22px; margin-top:28px; text-align:center; }
+  @media (max-width:640px) { body { font-size:18px; } .wrap { padding:14px; } h1 { font-size:21px; } .acts { width:100%; } }
+</style>
+<style id="aeroassist-shrink">html{zoom:0.8}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title">GROUND SECURITY DESK</h1>
+      <div class="sub" id="sub">Meridian Airways · refreshes every 2 s</div>
+    </div>
+    <div class="desks">
+      <a id="d1" href="/ground">Primary desk</a>
+      <a id="d2" href="/ground?desk=supervisor">Duty supervisor (2nd desk)</a>
+    </div>
+  </div>
+
+  <div class="bar warn" id="bar">
+    <div class="state" id="state">Sound and pop-up notifications are <b>off</b>. Turn them on so you hear new alerts without watching this screen.</div>
+    <button class="go" id="enable">🔔 Turn on sound &amp; notifications</button>
+    <button id="mute" style="display:none">🔊 Sound on</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat">Waiting<b id="nWait">0</b></div>
+    <div class="stat red">Escalated<b id="nEsc">0</b></div>
+    <div class="stat">Acknowledged<b id="nAck">0</b></div>
+  </div>
+  <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:0 0 14px">
+    <button id="clearAck" type="button" style="font:inherit;font-weight:700;padding:10px 18px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer">Clear acknowledged</button>
+    <label style="cursor:pointer"><input type="checkbox" id="hideAck"> Hide acknowledged</label>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const DESK = new URLSearchParams(location.search).get("desk") === "supervisor" ? "supervisor" : "primary";
+const DESK_NAME = DESK === "supervisor" ? "Duty Supervisor Desk" : "Ground Security Desk";
+$("title").textContent = DESK === "supervisor" ? "DUTY SUPERVISOR DESK" : "GROUND SECURITY DESK";
+$("sub").textContent = DESK === "supervisor"
+  ? "Second desk · receives alerts nobody acknowledged in time · refreshes every 2 s"
+  : "Meridian Airways · refreshes every 2 s";
+$(DESK === "supervisor" ? "d2" : "d1").classList.add("on");
+
+/* ---------------- sound + notifications ---------------- */
+let actx = null, soundOn = false, notifOn = false;
+const seen = {};            // alert id -> highest escalation level already announced
+let firstLoad = true;
+let lastRows = [], fetchedAt = Date.now();
+
+function tone(freq, start, dur, vol, type) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || "square"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g); g.connect(actx.destination); o.start(start); o.stop(start + dur + 0.05);
+}
+function alarm(urgent) {                      // new alert: 3 two-tone cycles; escalation: 8 faster, higher, louder
+  if (!soundOn || !actx) return;
+  if (actx.state === "suspended") actx.resume();
+  const t0 = actx.currentTime + 0.05, n = urgent ? 8 : 3, step = urgent ? 0.34 : 0.55, vol = urgent ? 0.5 : 0.32;
+  for (let i = 0; i < n; i++) {
+    tone(urgent ? 1175 : 880, t0 + i * step * 2, step * 0.9, vol);
+    tone(urgent ? 784 : 660, t0 + i * step * 2 + step, step * 0.9, vol);
+  }
+}
+function notify(title, body, tag, urgent) {
+  if (!notifOn) return;
+  try {
+    const n = new Notification(title, { body, tag, renotify: true, requireInteraction: true });
+    n.onclick = () => { window.focus(); n.close(); };
+  } catch (e) { /* some browsers only allow notifications through a service worker */ }
+}
+function refreshBar() {
+  const bar = $("bar"), ready = soundOn && (notifOn || !("Notification" in window));
+  bar.classList.toggle("warn", !ready);
+  $("enable").style.display = soundOn ? "none" : "";
+  $("mute").style.display = soundOn ? "" : "none";
+  $("state").replaceChildren();
+  const b = t => { const e = document.createElement("b"); e.textContent = t; return e; };
+  if (!soundOn) {
+    $("state").append("Sound and pop-up notifications are ", b("off"), ". Turn them on so you hear new alerts without watching this screen.");
+  } else {
+    const n = !("Notification" in window) ? "not supported here" : notifOn ? "on" : Notification.permission === "denied" ? "blocked in browser settings" : "off";
+    $("state").append("Sound ", b("on"), " · Pop-up notifications ", b(n), ". Keep this tab open.");
+  }
+}
+$("enable").onclick = async () => {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  await actx.resume(); soundOn = true;
+  if ("Notification" in window) {
+    try { notifOn = (Notification.permission === "granted") || (await Notification.requestPermission()) === "granted"; } catch (e) {}
+  }
+  refreshBar();
+  alarm(false);                                // short test so the controller knows it works
+};
+$("mute").onclick = () => { soundOn = !soundOn; $("mute").textContent = soundOn ? "🔊 Sound on" : "🔇 Sound muted"; if (soundOn) alarm(false); refreshBar();
+                            $("mute").style.display = ""; $("enable").style.display = "none"; };
+if ("Notification" in window && Notification.permission === "granted") notifOn = true;
+refreshBar();
+
+/* ---------------- alerts ---------------- */
+function ageNow(a) { return (a.age_seconds || 0) + (Date.now() - fetchedAt) / 1000; }
+function isEsc(a) { return a.status === "SENT" && ((a.escalation_level || 0) > 0 || ageNow(a) >= (a.escalation_seconds || 60)); }
+function mine(a) { return DESK === "primary" || (a.status === "SENT" && isEsc(a)); }   // supervisor only handles escalated alerts
+
+async function ack(id) {
+  try {
+    await fetch("/api/ground/alerts/" + id + "/ack", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: DESK_NAME }) });
+  } catch (e) {}
+  load();
+}
+
+function announce(rows) {
+  let newCount = 0, escCount = 0;
+  rows.forEach(a => {
+    const key = a.id + "|" + a.timestamp;              // numbers restart after "Clear acknowledged"
+    if (a.status !== "SENT") { seen[key] = 99; return; }
+    const lvl = a.escalation_level || 0, prev = seen[key];
+    const label = (a.alert_type || "").replace(/_/g, " ") + " · Flight " + (a.flight_name || "-") + " (" + (a.flight_id || "-") + ")";
+    if (prev === undefined) {
+      seen[key] = lvl;
+      if (DESK === "primary" || lvl > 0) { newCount++; notify("NEW ALERT #" + a.id, label, "alert-" + a.id, false); }
+    } else if (lvl > prev) {
+      seen[key] = lvl;
+      escCount++;
+      notify("ESCALATED #" + a.id + " - NOT ACKNOWLEDGED", label + "\nNo one acknowledged within " + (a.escalation_seconds || 60) + " s.", "alert-" + a.id, true);
+    }
+  });
+  if (escCount) alarm(true); else if (newCount) alarm(false);
+  if (firstLoad) firstLoad = false;
+}
+
+let hideAck = false;
+try { hideAck = localStorage.getItem("aeroassist.hideAck") === "1"; } catch (e) {}
+$("hideAck").checked = hideAck;
+$("hideAck").onchange = () => { hideAck = $("hideAck").checked; try { localStorage.setItem("aeroassist.hideAck", hideAck ? "1" : "0"); } catch (e) {} draw(); };
+$("clearAck").onclick = async () => {
+  try { await fetch("/api/ground/alerts/clear-acknowledged", { method: "POST" }); } catch (e) {}
+  load();
+};
+function fmt(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+function draw() {
+  const all = lastRows, box = $("list"), rows = hideAck ? all.filter(a => a.status === "SENT") : all;
+  const sent = rows.filter(a => a.status === "SENT");
+  $("nWait").textContent = sent.filter(a => !isEsc(a)).length;
+  $("nEsc").textContent = sent.filter(isEsc).length;
+  $("nAck").textContent = all.filter(a => a.status !== "SENT").length;
+  $("clearAck").textContent = "Clear acknowledged (" + $("nAck").textContent + ")"; $("clearAck").disabled = $("nAck").textContent === "0";
+  const open = sent.filter(a => mine(a)).length;
+  document.title = (open ? "(" + open + ") ALERT · " : "") + "AEROASSIST - Ground desk";
+  box.replaceChildren();
+  if (!rows.length) { const d = document.createElement("div"); d.className = "empty"; d.textContent = "No alerts."; box.append(d); return; }
+  rows.forEach(a => {
+    const esc = isEsc(a), handled = mine(a);
+    const c = document.createElement("div");
+    c.className = "card " + (a.status !== "SENT" ? "ack" : esc ? "esc" : handled ? "sent" : "sent waiting");
+    const l = document.createElement("div");
+    const t = document.createElement("div"); t.className = "tag";
+    t.textContent = a.status !== "SENT" ? "ACKNOWLEDGED" : esc ? "ESCALATED · NOT ACKNOWLEDGED" : "WAITING FOR ACKNOWLEDGEMENT";
+    const b = document.createElement("div"); b.className = "main";
+    b.textContent = "#" + a.id + " · " + a.alert_type + " · " + a.crew_id;
+    const fl = document.createElement("div"); fl.className = "fl";
+    fl.textContent = "Flight " + (a.flight_name || "-") + " · ID " + (a.flight_id || "-") + (a.details ? " · " + a.details : "");
+    const w = document.createElement("div"); w.className = "meta";
+    w.textContent = a.timestamp + " UTC" + (a.acknowledged_by ? " · ack by " + a.acknowledged_by : "");
+    l.append(t, b, fl, w);
+    if (a.status === "SENT") {
+      const tm = document.createElement("div"); tm.className = "timer";
+      const age = ageNow(a), lim = a.escalation_seconds || 60;
+      tm.textContent = esc
+        ? "Waiting " + fmt(age) + " · sent to " + (a.escalation_desk || "second desk") + (a.escalation_level > 1 ? " · reminder " + (a.escalation_level - 1) : "")
+        : "Waiting " + fmt(age) + " · escalates in " + fmt(lim - age);
+      l.append(tm);
+    }
+    c.append(l);
+    const acts = document.createElement("div"); acts.className = "acts";
+    if (a.status === "SENT" && handled) {
+      const k = document.createElement("button"); k.className = "ackbtn"; k.textContent = "Acknowledge";
+      k.onclick = () => ack(a.id); acts.append(k);
+    }
+    const r = document.createElement("a"); r.href = "/report?id=" + a.id; r.target = "_blank"; r.textContent = "Open report";
+    acts.append(r); c.append(acts);
+    box.append(c);
+  });
+}
+
+async function load() {
+  try {
+    const res = await fetch("/api/ground/alerts", { cache: "no-store" });
+    if (!res.ok) return;
+    lastRows = await res.json(); fetchedAt = Date.now();
+    announce(lastRows); draw();
+  } catch (e) { /* retry on the next tick */ }
+}
+load(); setInterval(load, 2000);
+setInterval(draw, 1000);                         // live timers between refreshes
+</script>
+</body>
+</html>

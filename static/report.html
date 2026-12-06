@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEROASSIST - Alert report</title>
+<style>
+  html { color-scheme:dark; }
+  :root { --bg:#061421; --card:#0c2232; --card2:#102b3e; --line:#26475b; --line2:#315168; --txt:#edf6ff; --mut:#a4bbcd;
+          --bad:#ff7189; --ok:#36dea2; --cyan:#3ddcf0; --amber:#f5cc7e; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--txt); font:15px/1.5 Inter, system-ui, "Segoe UI", sans-serif; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(600px 420px at 85% 0%, #143750, transparent 70%), radial-gradient(560px 420px at 0% 100%, #10334a, transparent 70%); }
+  .wrap { max-width:600px; margin:0 auto; padding:18px; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  h1 { margin:0; font-size:13px; letter-spacing:3px; color:#ff879c; }
+  .id { color:var(--mut); font-size:13px; margin-top:2px; }
+  .pill { font-size:12px; font-weight:800; letter-spacing:1.5px; padding:6px 12px; border-radius:999px; border:1px solid; white-space:nowrap; }
+  .pill.sent { color:#ffb3c0; border-color:#ff7189; background:rgba(255,113,137,.14); }
+  .pill.ack { color:#9ff3d9; border-color:#36a787; background:rgba(54,222,162,.14); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-top:14px; }
+  .card h2 { margin:0 0 8px; font-size:12px; letter-spacing:2px; color:var(--cyan); font-weight:800; }
+  .title { font-size:24px; font-weight:800; line-height:1.25; margin:0 0 6px; }
+  .sum { color:var(--mut); margin:0; }
+  .prio { display:inline-block; margin-top:10px; font-size:12px; font-weight:800; letter-spacing:1.5px; padding:4px 10px; border-radius:8px;
+          background:var(--card2); border:1px solid var(--line2); }
+  .prio.CRITICAL { color:#ff879c; border-color:#ff7189; } .prio.HIGH { color:var(--amber); border-color:var(--amber); }
+  .prio.MEDIUM { color:var(--cyan); border-color:var(--cyan); }
+  dl { display:grid; grid-template-columns:130px 1fr; gap:8px 12px; margin:0; }
+  dt { color:var(--mut); font-size:13px; } dd { margin:0; font-weight:600; word-break:break-word; }
+  .tl { list-style:none; margin:0; padding:0; }
+  .tl li { position:relative; padding:0 0 16px 24px; }
+  .tl li::before { content:""; position:absolute; left:4px; top:6px; width:10px; height:10px; border-radius:50%; background:var(--ok); }
+  .tl li::after { content:""; position:absolute; left:8px; top:18px; bottom:0; width:2px; background:var(--line2); }
+  .tl li:last-child { padding-bottom:0; } .tl li:last-child::after { display:none; }
+  .tl li.wait::before { background:transparent; border:2px solid var(--amber); animation:pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
+  .tl b { display:block; } .tl span { color:var(--mut); font-size:13px; }
+  ol.act { margin:0; padding-left:20px; } ol.act li { margin:6px 0; }
+  .btns { display:flex; gap:10px; margin-top:16px; }
+  .btns a, .btns button { flex:1; text-align:center; text-decoration:none; font:inherit; font-weight:700; cursor:pointer; color:var(--txt);
+          background:var(--card2); border:1px solid var(--line2); border-radius:12px; padding:12px; }
+  .btns button { background:#19aabe; color:#041b25; border-color:var(--cyan); }
+  .err { color:var(--bad); text-align:center; margin-top:40px; }
+  .foot { text-align:center; color:var(--mut); font-size:12px; margin-top:14px; }
+</style>
+<style id="report-big-text">
+body { font-size:18px; }
+.wrap { max-width:780px; padding:24px; }
+h1 { font-size:17px; letter-spacing:3px; }
+.id { font-size:17px; }
+.pill { font-size:15px; padding:8px 16px; }
+.card { padding:22px; }
+.card h2 { font-size:15px; margin-bottom:12px; }
+.title { font-size:32px; }
+.sum { font-size:19px; }
+.prio { font-size:15px; padding:6px 14px; }
+dl { grid-template-columns:190px 1fr; gap:12px 16px; }
+dt { font-size:16px; } dd { font-size:18px; }
+.tl b { font-size:18px; } .tl span { font-size:16px; }
+ol.act li { font-size:18px; margin:10px 0; }
+.btns a, .btns button { font-size:18px; padding:16px; }
+.err { font-size:20px; }
+.foot { font-size:15px; }
+@media (max-width:560px) { dl { grid-template-columns:1fr; gap:2px 0; } dd { margin-bottom:10px; } .title { font-size:26px; } }
+</style>
+<style id="report-bigger-text">
+
+body { font-size:21px; }
+.wrap { max-width:960px; padding:30px; }
+h1 { font-size:21px; letter-spacing:4px; }
+.id { font-size:20px; }
+.pill { font-size:18px; padding:10px 20px; }
+.card { padding:28px; margin-top:18px; }
+.card h2 { font-size:18px; margin-bottom:14px; }
+.title { font-size:40px; }
+.sum { font-size:23px; }
+.prio { font-size:18px; padding:8px 16px; }
+dl { grid-template-columns:230px 1fr; gap:14px 18px; }
+dt { font-size:19px; } dd { font-size:22px; }
+.tl b { font-size:22px; } .tl span { font-size:19px; }
+ol.act li { font-size:22px; margin:12px 0; }
+.btns a, .btns button { font-size:22px; padding:20px; }
+.err { font-size:24px; }
+.foot { font-size:18px; }
+.pill.esc { color:#fff; border-color:#ff3b5c; background:#c4203f; animation:pulse 1.2s infinite; }
+@media (max-width:640px) { dl { grid-template-columns:1fr; } .title { font-size:30px; } }
+
+</style>
+<style id="aeroassist-shrink">
+body{font-size:16px !important}
+.wrap{max-width:680px !important;padding:16px !important}
+h1{font-size:14px !important;letter-spacing:3px !important}
+.id{font-size:14px !important}
+.pill{font-size:13px !important;padding:6px 12px !important}
+.card{padding:16px !important;margin-top:12px !important}
+.card h2{font-size:13px !important;margin-bottom:8px !important}
+.title{font-size:24px !important}
+.sum{font-size:16px !important}
+.prio{font-size:13px !important;padding:4px 10px !important}
+dt{font-size:13px !important} dd{font-size:15px !important}
+.tl b{font-size:15px !important} .tl span{font-size:13px !important}
+ol.act li{font-size:15px !important;margin:6px 0 !important}
+.btns a,.btns button{font-size:15px !important;padding:12px !important}
+.err{font-size:16px !important} .foot{font-size:13px !important}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"><div class="foot">Loading alert report…</div></div>
+<script>
+const root = document.getElementById("root");
+const id = new URLSearchParams(location.search).get("id");
+
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => { e[k] = v; });
+  kids.forEach(k => e.append(k));
+  return e;
+}
+function utc(ts) { return ts ? ts + " UTC" : "-"; }
+
+function draw(r) {
+  const ack = r.status === "ACKNOWLEDGED";
+  document.title = "Alert #" + r.id + " - " + r.label;
+
+  const head = h("div", { className: "head" },
+    h("div", {}, h("h1", {}, "ALERT REPORT"), h("div", { className: "id" }, "Alert #" + r.id)),
+    h("span", { className: "pill " + (ack ? "ack" : r.escalation_level ? "esc" : "sent") },
+      ack ? "ACKNOWLEDGED" : r.escalation_level ? "ESCALATED · NOT ACKNOWLEDGED" : "AWAITING GROUND"));
+
+  const main = h("div", { className: "card" },
+    h("p", { className: "title" }, r.label),
+    h("p", { className: "sum" }, r.summary),
+    h("span", { className: "prio " + r.priority }, r.priority + " PRIORITY"));
+
+  const rows = [["Alert ID", "#" + r.id], ["Alert type", r.alert_type], ["Raised by", r.crew_name + " (" + r.crew_id + ")"], ["Flight name", r.flight_name || "-"], ["Flight ID", r.flight_id || "-"], ["Reason", r.details || "-"],
+                ["Raised at", utc(r.raised_at)], ["Notify", r.team], ["Status", r.status],
+                ["Acknowledged by", r.acknowledged_by || "-"], ["Acknowledged at", utc(r.acknowledged_at)]];
+  const dl = h("dl", {});
+  rows.forEach(([k, v]) => dl.append(h("dt", {}, k), h("dd", {}, v)));
+  const details = h("div", { className: "card" }, h("h2", {}, "DETAILS"), dl);
+
+  const tl = h("ul", { className: "tl" });
+  r.timeline.forEach(t => tl.append(h("li", {}, h("b", {}, t.event), h("span", {}, utc(t.time) + " · " + t.by))));
+  if (!ack) tl.append(h("li", { className: "wait" }, h("b", {}, "Waiting for ground acknowledgement…"), h("span", {}, "This page updates automatically")));
+  const timeline = h("div", { className: "card" }, h("h2", {}, "TIMELINE"), tl);
+
+  const parts = [head, main, details, timeline];
+  if (r.actions && r.actions.length) {
+    const ol = h("ol", { className: "act" });
+    r.actions.forEach(a => ol.append(h("li", {}, a)));
+    parts.push(h("div", { className: "card" }, h("h2", {}, "RECOMMENDED GROUND ACTIONS"), ol));
+  }
+  const close = h("button", { type: "button" }, "Close window");
+  close.onclick = () => { window.close(); };
+  parts.push(h("div", { className: "btns" }, h("a", { href: "/ground", target: "_blank" }, "Ground desk"), close));
+  parts.push(h("div", { className: "foot" }, "AEROASSIST · refreshes every 2 s"));
+  root.replaceChildren(...parts);
+}
+
+async function load() {
+  if (!id) { root.replaceChildren(h("div", { className: "err" }, "No alert ID given.")); return false; }
+  try {
+    const r = await fetch("/api/alert/" + encodeURIComponent(id) + "/report", { cache: "no-store" });
+    if (r.status === 404) { root.replaceChildren(h("div", { className: "err" }, "Alert #" + id + " was not found.")); return false; }
+    if (!r.ok) throw new Error("status " + r.status);
+    draw(await r.json());
+  } catch (e) { /* keep what is shown; retry on the next tick */ }
+  return true;
+}
+load().then(keep => { if (keep) setInterval(load, 2000); });
+</script>
+</body>
+</html>

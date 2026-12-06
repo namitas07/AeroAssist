@@ -1,0 +1,31 @@
+.env
+venv/
+__pycache__/
+*.pyc
+*.db
+*.sqlite3
+data/chroma/
+.DS_Store
+*.before-*
+
+.env.*
+!.env.example
+backup/
+*.log
+*.zip
+
+# Local and sensitive files
+.env
+.env.*
+!.env.example
+venv/
+backup/
+*.db
+*.sqlite3
+*.log
+*.zip
+__pycache__/
+*.pyc
+
+# Local vector database
+data/chroma/

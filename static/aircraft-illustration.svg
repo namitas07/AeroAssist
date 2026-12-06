@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 360 120" role="img"
+  aria-label="Decorative aircraft illustration">
+  <defs>
+    <linearGradient id="body" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f6fbff"/>
+      <stop offset="1" stop-color="#8baec1"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" x2="1">
+      <stop offset="0" stop-color="#11c9e6"/>
+      <stop offset="1" stop-color="#185b9b"/>
+    </linearGradient>
+  </defs>
+  <path d="M37 75 Q48 62 82 61 L267 60 L303 22
+           Q306 19 311 20 L318 21 L302 62
+           L330 65 Q337 66 340 70 Q334 75 318 76
+           L279 78 L72 79 Q49 79 37 75 Z"
+        fill="url(#body)" stroke="#bad9e8" stroke-width="2"/>
+  <path d="M268 60 L303 22 Q306 19 311 20
+           L318 21 L302 62 Z" fill="url(#tail)"/>
+  <path d="M139 74 L105 98 L128 99 L192 77 Z"
+        fill="#8fb5ca" stroke="#bfd8e5" stroke-width="2"/>
+  <path d="M196 59 L160 43 L179 43 L220 59 Z"
+        fill="#bad2df"/>
+  <path d="M53 68 Q63 63 77 63 L80 68 Z" fill="#294a60"/>
+  <g fill="#4a7188">
+    <circle cx="92" cy="68" r="2"/>
+    <circle cx="104" cy="68" r="2"/>
+    <circle cx="116" cy="68" r="2"/>
+    <circle cx="128" cy="68" r="2"/>
+    <circle cx="140" cy="68" r="2"/>
+    <circle cx="152" cy="68" r="2"/>
+    <circle cx="164" cy="68" r="2"/>
+    <circle cx="176" cy="68" r="2"/>
+    <circle cx="188" cy="68" r="2"/>
+    <circle cx="200" cy="68" r="2"/>
+    <circle cx="212" cy="68" r="2"/>
+    <circle cx="224" cy="68" r="2"/>
+    <circle cx="236" cy="68" r="2"/>
+    <circle cx="248" cy="68" r="2"/>
+  </g>
+  <ellipse cx="176" cy="82" rx="17" ry="7" fill="#51798e"/>
+  <ellipse cx="176" cy="81" rx="12" ry="4" fill="#bed7e3"/>
+</svg>
